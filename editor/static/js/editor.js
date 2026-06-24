@@ -1,9 +1,9 @@
 var tryLoad,slugify;
-if(!window.Editor)
+if(!window.Editor) {
     window.Editor = {};
+}
 
-$(document).ready(function() {
-    
+document.addEventListener('ready', () => {
     /** 
      * @typedef noty_options
      * @property {string} text
@@ -824,6 +824,7 @@ $(document).ready(function() {
 
                     const response = await request;
                     this.last_response(response);
+                    const t = await response.text();
                     if(!response.ok) {
                         throw(new Error(response.statusText));
                     }
@@ -2067,6 +2068,13 @@ $(document).ready(function() {
         }
     }
 
+    ko.bindingHandlers.latex = {
+        update: function(element,valueAccessor) {
+            ko.bindingHandlers.html.update.apply(this,arguments);
+            mathjax_typeset_element(element);
+        }
+    }
+
     ko.bindingHandlers.inline_latex = {
         update: function(element,valueAccessor) {
             element.innerHTML = '$' + ko.unwrap(valueAccessor()) + '$';
@@ -2135,11 +2143,6 @@ $(document).ready(function() {
 
         this.mtime = ko.observable('');
         this.size = ko.observable(0);
-
-        this.suffix = ko.pureComputed(() => {
-            const m = this.filename().match(/\.([^.]+)$/);
-            return m ? `${m[1]} file` : 'unknown file type';
-        });
 
         this.too_big = ko.pureComputed(function() {
             return this.size() > 2 * (1 << 20);
@@ -2288,6 +2291,13 @@ $(document).ready(function() {
         ;
     });
 
+    ko.bindingHandlers.jmescope = {
+        update: function(element, valueAccessor) {
+            const scope = Knockout.unwrap(valueAccessor());
+            Numbas.display_util.set_jme_scope(element, scope);
+        }
+    };
+
     ko.bindingHandlers.upload_resource = {
         init: function(element, valueAccessor, allBindingsAccessor) {
             var fileArray = valueAccessor();
@@ -2381,8 +2391,7 @@ $(document).ready(function() {
             }
         }
 
-        document.getElementById('notifications').addEventListener('click', (e) => {
-            const {target} = e;
+        document.getElementById('notifications').addEventListener('click', ({target}) => {
             if(!target.classList.contains('mark-all-as-read')) {
                 return;
             }
@@ -2393,7 +2402,7 @@ $(document).ready(function() {
             e.preventDefault();
 
             var url = target.getAttribute('href');
-            fetch(url, {method: 'POST', body: CSRFFormData()});
+            fetch(url, {method: 'POST', body: CSRFFormData()}).then(response => response.json()).then(update_notifications);
         });
 
         var last_notification = null;
@@ -2470,20 +2479,19 @@ $(document).ready(function() {
             ;
         }
 
-        question_basket.addEventListener('click', e => {
-            if(!e.target.classList.contains('empty-basket')) {
-                return;
-            }
-            
-            e.preventDefault();
+        const empty_basket_button = question_basket.querySelector('.empty-basket');
+        if(empty_basket_button) {
+            empty_basket_button.addEventListener('click', e => {
+                e.preventDefault();
 
-            Editor.empty_basket();
-        });
+                Editor.empty_basket();
+            });
+        }
 
         question_basket.addEventListener('click', e => {
             let el = e.target;
             while(el) {
-                if(el.classList.contains('btn-remove') && el.dataset.id) {
+                if(el.classList.contains('btn-remove')) {
                     e.preventDefault();
                     Editor.remove_question_from_basket(el.dataset.id);
                     return;

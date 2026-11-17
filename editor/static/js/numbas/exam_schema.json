@@ -1235,8 +1235,7 @@
                     "enum": [
                         "originalfirst",
                         "alwaysreplace"
-                    ],
-                    "default": "originalfirst"
+                    ]
                 },
                 "nextParts": {
                     "type": "array",
@@ -1264,8 +1263,7 @@
                                         },
                                         "definition": {
                                             "$ref": "https://www.numbas.org.uk/schemas/exam_schema.9.0.json#/$defs/jme",
-                                            "title": "Definition",
-                                            "default": "interpreted_answer"
+                                            "title": "Definition"
                                         }
                                     }
                                 }

@@ -21,6 +21,9 @@ port module Tabber exposing
     , initial_state
     , all_fields_in_tabber
     , fields_dict
+    , current_tab
+    , tab_is_selected
+    , get_tabber
     )
 
 import Aria
@@ -29,6 +32,7 @@ import Dict exposing (Dict)
 import Html as H exposing (Html)
 import Html.Attributes as HA
 import Html.Events as HE
+import Html.Keyed as HK
 import Json.Decode as JD
 import Json.Encode as JE
 import List.Extra as LE
@@ -81,7 +85,6 @@ type alias FieldReference msg = (List (Tabber msg, Tab msg), Field msg)
 
 type Msg
     = SetTab String String
-    | MoveTab String Int MoveDirection
     | NoOp
 
 type TabLabel msg
@@ -130,8 +133,6 @@ update msg state = case msg of
                 ]
             )
 
-    MoveTab _ _ _ -> (state, Cmd.none) -- handled higher up
-
     NoOp -> (state, Cmd.none)
 
 set_tab : String -> String -> Task Never Msg
@@ -146,6 +147,16 @@ tab_link tabber tab text =
         [ H.text text
         ]
 
+get_tabber : String -> Tabber msg -> Maybe (Tabber msg)
+get_tabber name tabber =
+    if (tabber_name tabber) == name then
+        Just tabber
+    else
+        (tabber_tabs tabber)
+        |> List.concatMap .tabbers
+        |> List.filterMap (get_tabber name)
+        |> List.head
+
 current_tab : State -> Tabber msg -> Maybe (Tab msg)
 current_tab state tabber = 
     Dict.get (tabber_name tabber) state
@@ -158,9 +169,16 @@ current_tab state tabber =
             Nothing -> (tabber_tabs tabber) |> List.head
         )
 
+tab_is_selected : Tab msg -> Tabber msg -> State -> Bool
+tab_is_selected tab tabber state =
+    let
+        selected_id = Maybe.map .id <| current_tab state tabber
+    in
+        (Just tab.id) == selected_id
+
 view_tablist : Ui msg -> (Msg -> msg) -> State -> Tabber msg -> List (H.Attribute msg) -> Html msg
 view_tablist ui wrap_msg state tabber tabber_attrs =
-    H.menu
+    HK.node "menu"
         ([ Aria.role "tablist" ] ++ tabber_attrs)
         (tabber_tabs tabber |> List.indexedMap (\index tab ->
             let
@@ -176,19 +194,18 @@ view_tablist ui wrap_msg state tabber tabber_attrs =
 
                 tb = tab_button ui wrap_msg state tabber tab
             in
-                H.li
+                ( tab.id
+                , H.li
                     extra_attributes
                     ((tb index) :: extra_contents)
+                )
             )
         )
 
 tab_button : Ui msg -> (Msg -> msg) -> State -> Tabber msg -> Tab msg -> Int -> Html msg
 tab_button ui wrap_msg state tabber tab index =
     let
-        selected_id : Maybe String
-        selected_id = Maybe.map .id <| current_tab state tabber
-
-        is_selected = (==) (Just tab.id) <| selected_id
+        is_selected = tab_is_selected tab tabber state 
 
         nth_tab i = LE.getAt i (tabber_tabs tabber)
 
@@ -206,15 +223,12 @@ tab_button ui wrap_msg state tabber tab index =
                 |> Maybe.map JD.succeed
                 |> Maybe.withDefault (JD.fail "that tab doesn't exist")
 
-        move_tab direction = JD.succeed (MoveTab (tabber_name tabber) index direction)
-
         handle_keypress : JD.Decoder Msg
         handle_keypress =
             Ui.decode_keypress
+            |> JD.andThen (\press -> if press.shift then JD.fail "nope" else JD.succeed press)
             |> JD.andThen (\press -> 
                 let
-                    fn = if press.shift then move_tab else switch_to_tab
-
                     direction_map = Dict.fromList
                         [ ("ArrowUp",  Previous)
                         , ("ArrowLeft",  Previous)
@@ -230,7 +244,7 @@ tab_button ui wrap_msg state tabber tab index =
                         |> Maybe.withDefault (JD.fail "unhandled key")
 
                 in
-                    direction |> JD.andThen fn
+                    direction |> JD.andThen switch_to_tab
                )
 
     in

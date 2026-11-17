@@ -1,5 +1,6 @@
 module History exposing
     ( History
+    , ChangeAmount(..)
     , init
     , can_undo
     , can_redo
@@ -9,6 +10,11 @@ module History exposing
     , small_change
     , big_change
     )
+
+type ChangeAmount
+    = NoChange
+    | SmallChange
+    | BigChange
 
 type alias History state =
     { past : List state

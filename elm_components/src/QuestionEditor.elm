@@ -8,6 +8,7 @@ import FilterList
 import Html as H exposing (Html)
 import Html.Attributes as HA
 import Html.Events as HE
+import Html.Keyed as HK
 import Http
 import Json.Encode as JE
 import Json.Decode as JD
@@ -15,13 +16,21 @@ import Json.Decode.Extra as JDE exposing (andMap)
 import List.Extra as LE
 import Parser as P exposing (Parser, Step(..), (|.), (|=))
 import Property
+import Reorder exposing 
+  ( index_collection
+  , drag_classes
+  , draggable_attributes
+  , drop_attributes
+  , DropTarget(..)
+  , Msg(..)
+  )
 import Set exposing (Set)
 import Settings as S exposing (Settings, Address)
 import Tabber exposing (Tabber(..), Tab, TabView, Msg(..), TabLabel(..), tab_button, tabber_name, tabber_tabs, all_fields_in_tabber)
 import Task
 import Tuple exposing (pair, mapFirst, first, second)
 import Ui exposing (UiConfig, visibleIf, jme_preview, raw_html)
-import History exposing (History)
+import History exposing (History, ChangeAmount(..))
 import Util exposing 
     ( fi
     , ff
@@ -30,7 +39,6 @@ import Util exposing
     , first_two
     , dropRight
     , third
-    , nested_count
     )
 
 port ask_numbas : JE.Value -> Cmd msg
@@ -38,11 +46,6 @@ port answer_numbas : (JE.Value -> msg) -> Sub msg
 
 {- not really a monad, shhh -}
 type alias Monad a b = (a, b)
-
-type ChangeAmount
-    = NoChange
-    | SmallChange
-    | BigChange
 
 type alias ChangeSideEffect x = Monad x (ChangeAmount, Cmd Msg)
 
@@ -71,13 +74,15 @@ type alias Preview =
 type alias Ui = Ui.Ui Msg
 
 type alias ActiveModelRecord = 
-    { generate_variables_debouncer : Debouncer Msg
+    { id_acc : Int
+    , generate_variables_debouncer : Debouncer Msg
     , find_variable_references_debouncer : Debouncer Msg
     , extension_search : FilterList.State
     , field_search : FilterList.State
     , saving : Saving
     , last_saved : Maybe String
     , adding_part : Maybe (PartPath, ChildPart)
+    , drag_variable_state : Reorder.State
     , tab_state : Tabber.State
     , pk : Int
     , preview : Preview
@@ -184,7 +189,8 @@ type alias VariableGroup =
     }
 
 type alias Variable =
-    { value : Maybe (Result (List VariableError) JE.Value)
+    { id : Int
+    , value : Maybe (Result (List VariableError) JE.Value)
     , automatically_created: Bool
     , locked : Bool
     , references : List VariableReference
@@ -383,6 +389,7 @@ type Msg
     | FindVariableReferencesDebouncer (Debouncer.Msg Msg)
     | SetExtensionSearch String
     | SetFieldSearch String
+    | DragVariable Reorder.Msg
 
 type alias SettingWatchers path a = List (S.Address, path -> { a | settings : Settings, computed : Settings } -> JE.Value -> Maybe (Cmd Msg))
 
@@ -397,6 +404,7 @@ type QuestionMsg
     | AddPart PartPath ChildPart Part
     | DeletePart PartPath
     | AddVariableGroup
+    | SetVariableGroups (List VariableGroup)
     | SetVariableGroupName Int String
     | AddVariable Int
     | DeleteVariable VariablePath
@@ -475,7 +483,8 @@ insert_json k v value =
 
 blank_variable : Variable
 blank_variable =
-    { value = Nothing
+    { id = 0
+    , value = Nothing
     , locked = False
     , automatically_created = False
     , references = []
@@ -963,7 +972,10 @@ decode_question default_settings =
             ]
         )
         (JD.oneOf 
-            [ JD.field "variables" <| JD.dict <| decode_variable default_settings
+            [ decode_variable default_settings
+              |> JD.dict
+              |> JD.map (Dict.toList >> List.indexedMap (\i (k,v) -> (k,{ v | id = i })) >> Dict.fromList)
+              |> JD.field "variables"
             , JD.succeed Dict.empty
             ]
         )
@@ -1014,7 +1026,7 @@ decode_variable default_settings =
     let
         variable_defaults = get_default_settings ["question", "variables", "additionalProperties"] default_settings
     in
-        JD.succeed (Variable Nothing False False [] S.empty)
+        JD.succeed (Variable 0 Nothing False False [] S.empty)
         |> andMap (JD.value |> JD.map (S.fromValue variable_defaults))
         |> andMap (JD.oneOf [JD.field "templateType" JD.string, JD.succeed "anything"])
 
@@ -1102,6 +1114,7 @@ decode_flags : JD.Decoder ActiveModelRecord
 decode_flags =
     JD.succeed ( 
         ActiveModelRecord 
+            0
             (Debouncer.debounce 500 |> toDebouncer) -- generate_variables_debouncer
             (Debouncer.debounce 500 |> toDebouncer) -- find_variable_references_debouncer
             FilterList.init -- extension_search
@@ -1109,6 +1122,7 @@ decode_flags =
             (Saved (Ok ())) -- saving
             Nothing -- last_saved
             Nothing -- adding_part
+            Reorder.init_state -- drag_variable_state
     )
     |> andMap (JD.field "tab_state" Tabber.decode_state)
     |> andMap (JD.at ["item_json", "itemJSON", "id"] JD.int)
@@ -1128,6 +1142,16 @@ decode_flags =
             (JD.field "Numbas" JD.value)
             (JD.field "default_settings" JD.value)
        )
+    |> JD.map set_id_acc
+
+set_id_acc : ActiveModelRecord -> ActiveModelRecord
+set_id_acc model = 
+    let
+        question = model.history.current
+
+        n = question.variable_groups |> List.concatMap .variables |> List.map .id |> List.maximum |> Maybe.withDefault 0
+    in
+        { model | id_acc = n + 1 }
 
 encode_question : Question -> JE.Value
 encode_question question =
@@ -1287,6 +1311,25 @@ update msg model = case model of
     ActiveModel active -> update_active msg active |> mapFirst ActiveModel
     ErrorModel _ -> model |> nocmd
 
+variable_group_id gi = "variable-group-" ++ (fi gi)
+
+variable_row_id (gi, i) = "variable-row-" ++ (fi gi) ++ "-" ++ (fi i)
+
+reorder_variables_model : ActiveModelRecord -> Reorder.Model VariableGroup Variable
+reorder_variables_model model = 
+    let
+        config =
+            { group_id = variable_group_id
+            , item_id = variable_row_id
+            , item_handle_id = \v -> "variables-tab-" ++ (variable_tab_id v)
+            }
+
+        question = model.history.current
+
+        collection = List.map (\g -> (g, g.variables)) question.variable_groups
+    in
+        (model.drag_variable_state, config, collection)
+
 update_active : Msg -> ActiveModelRecord -> (ActiveModelRecord, Cmd Msg)
 update_active msg model = case msg of
     UpdateQuestion qmsg -> 
@@ -1304,8 +1347,12 @@ update_active msg model = case msg of
                 [ delay 2000 (Save nq)
                 , question_changed
                 ]
+
+            nmodel =
+                { model | history = history, saving = Changed }
+                |> set_id_acc
         in
-            ({ model | history = history, saving = Changed }, Cmd.batch [cmd, if mchange /= NoChange then changed_cmd else Cmd.none])
+            (nmodel, Cmd.batch [cmd, if mchange /= NoChange then changed_cmd else Cmd.none])
 
     GenerateVariableDebouncer dmsg ->
         Debouncer.update update_active variable_debouncer_config dmsg model
@@ -1313,15 +1360,9 @@ update_active msg model = case msg of
     FindVariableReferencesDebouncer dmsg ->
         Debouncer.update update_active find_variable_references_debouncer_config dmsg model
 
-    UpdateTab (MoveTab tabber_id i direction) -> case Debug.log "swap" tabber_id of
-        "variables" -> (model, Cmd.none)
-        _ -> (model, Cmd.none)
-
     UpdateTab tab_msg -> 
         let
             (state, tabcmd) = Tabber.update tab_msg model.tab_state
-
-            q = Debug.log "tab" tab_msg
         in
             ({model | tab_state = state}, Cmd.map UpdateTab tabcmd)
 
@@ -1367,6 +1408,19 @@ update_active msg model = case msg of
     
     SetFieldSearch s -> { model | field_search = FilterList.update model.field_search s } |> nocmd
     
+    DragVariable dmsg ->
+        let
+            ((nstate, ncollection), dcmd) = Reorder.update dmsg (reorder_variables_model model)
+
+            question = model.history.current
+
+            nngroups = List.map (\(g, v) -> { g | variables = v }) ncollection
+
+            nquestion = { question | variable_groups = nngroups }
+
+            (nmodel, qcmd) = update_active (SetVariableGroups nngroups |> UpdateQuestion) { model | drag_variable_state = nstate }
+        in
+            (nmodel, Cmd.batch [qcmd, Cmd.map DragVariable dcmd])
 
     NoOp -> model |> nocmd
 
@@ -1593,6 +1647,9 @@ update_question model msg question = case msg of
     AddVariableGroup ->
         ({ question | variable_groups = { name = "", locked_name = False, variables = [] }::question.variable_groups }, nocmd BigChange)
 
+    SetVariableGroups groups ->
+        ({ question | variable_groups = groups }, nocmd SmallChange)
+
     SetVariableGroupName gi name ->
         let
             ngroups = LE.updateAt gi (\g -> if g.locked_name then g else { g | name = name }) question.variable_groups
@@ -1601,9 +1658,11 @@ update_question model msg question = case msg of
 
     AddVariable gi -> 
         let
+            variable = { blank_variable | id = model.id_acc }
+
             ngroups =
                 question.variable_groups
-                |> LE.updateAt gi (\g -> { g | variables = g.variables ++ [blank_variable] })
+                |> LE.updateAt gi (\g -> { g | variables = g.variables ++ [variable] })
 
             vi = 
                 question.variable_groups
@@ -1611,7 +1670,7 @@ update_question model msg question = case msg of
                 |> Maybe.map (.variables >> List.length)
                 |> Maybe.withDefault 0
 
-            tab_id = variable_tab_id (gi, vi)
+            tab_id = variable_tab_id variable
 
         in
             ({ question | variable_groups = ngroups }, (BigChange, Cmd.batch [variables_changed, set_tab "variables" tab_id]))
@@ -1707,24 +1766,22 @@ update_question model msg question = case msg of
 
     ShowVariable names ->
         let
-            all_variables : Dict String VariablePath
+            all_variables : Dict String Variable
             all_variables =
                 question.variable_groups
-                |> List.indexedMap (\gi g -> 
+                |> List.concatMap (\g -> 
                     g.variables 
-                    |> List.indexedMap (\vi ->
-                        variable_names
-                        >> List.map (\n -> (n, (gi,vi)))
+                    |> List.concatMap (\v ->
+                        variable_names v
+                        |> List.map (\n -> (n, v))
                     )
-                    |> List.concat
                 )
-                |> List.concat
                 |> Dict.fromList
 
-            mpath = names |> List.filterMap (\name -> Dict.get name all_variables) |> List.head
+            mvariable = names |> List.filterMap (\name -> Dict.get name all_variables) |> List.head
         in
-            case mpath of
-                Just path -> (question, (NoChange, Cmd.batch [set_tab "main" "variables", set_tab "variables" (variable_tab_id path)]))
+            case mvariable of
+                Just variable -> (question, (NoChange, Cmd.batch [set_tab "main" "variables", set_tab "variables" (variable_tab_id variable)]))
                 Nothing -> question |> nochange
 
     ShowPart path ->
@@ -2243,8 +2300,8 @@ variable_path_to_id : VariablePath -> String
 variable_path_to_id (g, v) = (fi g)++"-"++(fi v)
 
 {- an HTML element ID for a variable -}
-variable_tab_id : VariablePath -> String
-variable_tab_id path = "variable-" ++ (variable_path_to_id path)
+variable_tab_id : Variable -> String
+variable_tab_id variable = "variable-" ++ (fi variable.id)
 
 function_tab_id : Int -> String
 function_tab_id i = "function-" ++ (fi i)
@@ -2769,6 +2826,7 @@ main_tabber model =
                                 , H.text "Delete this variable"
                                 ]
                               ]
+                            , [H.p [] [H.text <| Debug.toString <| Dict.get "variables" model.tab_state ]]
                             , variable_name_field.view
                             , visibleIf (name_errors /= [])
                                 [ ui.alert "warning" (name_errors |> List.map (\err -> H.p [] [Ui.raw_html_string err]))
@@ -2873,35 +2931,32 @@ main_tabber model =
                         ++ templateType.fields
                     }
             in
-                { id = variable_tab_id path
+                { id = variable_tab_id variable
                 , label = SimpleLabel <| variable_label
                 , icon = Nothing
                 , view = vview
                 , tabbers = []
                 }
 
-        grouped_variable_tabs : List (VariableGroup, List (Int, (Variable, Tab Msg)))
+        grouped_variable_tabs : List (VariableGroup, List (Variable, Tab Msg))
         grouped_variable_tabs = 
-            let
-                groups_with_tabs : List (VariableGroup, List (Variable, Tab Msg))
-                groups_with_tabs =
-                    question.variable_groups
-                    |> List.indexedMap (\gi group ->
-                        (group
-                        , group.variables |> List.indexedMap (\vi variable ->
-                            (variable, variable_tab (gi,vi) variable)
-                          )
-                        )
-                       )
-            in
-                nested_count groups_with_tabs
+            question.variable_groups
+            |> List.indexedMap (\gi group ->
+                 ( group
+                 , group.variables |> List.indexedMap (\vi variable ->
+                     (variable, variable_tab (gi,vi) variable)
+                   )
+                 )
+               )
 
         variables_tabber = Tabber
             { name = "variables"
             , allow_empty = True
             , reorderable = True
-            , tabs = grouped_variable_tabs |> List.map second |> List.concat |> List.map (second >> second)
+            , tabs = grouped_variable_tabs |> List.map second |> List.concat |> List.map second
             }
+
+        rvmodel = reorder_variables_model model
 
         variables_tab : TabView Msg
         variables_tab =
@@ -2910,7 +2965,7 @@ main_tabber model =
                     [ HA.id "variables" ]
                     [ H.h2 [] [ H.text "Variables" ]
                     , H.menu [ HA.class "list-unstyled" ] <| List.concat
-                        [ (grouped_variable_tabs |> List.indexedMap (\gi (group, variable_tabs) ->
+                        [ (grouped_variable_tabs |> index_collection |> List.map (\((gi,group), variable_tabs) ->
                             H.li [ HA.class "variable-group" ]
                                 [ H.header []
                                     [ H.input
@@ -2921,7 +2976,8 @@ main_tabber model =
                                         ]
                                         []
                                     ]
-                                , H.table []
+                                , H.table 
+                                    [ HA.id <| variable_group_id gi ]
                                     [ H.thead [] [H.tr []
                                         [ H.th [] [Ui.sr_only "Locked"]
                                         , H.th [] [Ui.sr_only "Properties"]
@@ -2930,7 +2986,7 @@ main_tabber model =
                                         , H.th [] [H.text "Generated Value"]
                                         ]
                                       ]
-                                    , H.tbody [] <| (variable_tabs |> List.indexedMap (\vi (tab_index, (variable, vtab)) ->
+                                    , HK.node "tbody" [] <| (variable_tabs |> List.indexedMap (\vi (tab_index, (variable, vtab)) ->
                                         let
                                             vfield k = S.atField k variable.settings
                                             cfield k = S.atField k variable.computed
@@ -2941,13 +2997,27 @@ main_tabber model =
 
                                             transitively_locked = variables.transitively_locked variable
                                             locked = variables.is_locked variable
+
+                                            is_selected = Tabber.tab_is_selected vtab variables_tabber model.tab_state
+
+                                            vtarget = DropItem path
                                         in
-                                            H.tr
-                                                [ HE.onClick <| UpdateTab <| Tabber.SetTab "variables" <| variable_tab_id path ]
+                                            (fi variable.id
+                                            , H.tr
+                                                (List.concat
+                                                    [ [ HE.onClick <| UpdateTab <| Tabber.SetTab "variables" <| variable_tab_id variable
+                                                      , HA.id <| variable_row_id (gi, vi)
+                                                      , HA.classList <| drag_classes rvmodel vtarget
+                                                      ]
+                                                    , (List.map (HA.map DragVariable) <| draggable_attributes vtarget)
+                                                    , (List.map (HA.map DragVariable) <| drop_attributes vtarget)
+                                                    ]
+                                                )
                                                 [ H.td [ HA.class "lock" ]
                                                     [ ui.button "unpadded" 
                                                             [ HE.onClick <| UpdateQuestion <| LockVariable path (not locked)
                                                             , Aria.pressed locked
+                                                            , HA.tabindex <| if is_selected then 0 else -1
                                                             ] 
                                                             [ if locked then
                                                                 ui.titled_icon "locked" "Unlock the value of this variable. Currently unlocked. (editor only)"
@@ -2974,6 +3044,7 @@ main_tabber model =
                                                     Nothing -> []
                                                   )
                                                 ]
+                                            )
                                       ))
                                     ]
                                 , ui.button ""

@@ -6282,26 +6282,30 @@ var $author$project$QuestionEditor$compute_all = function (model) {
 		model,
 		$elm$core$Platform$Cmd$batch(cmds));
 };
-var $author$project$QuestionEditor$ActiveModelRecord = function (generate_variables_debouncer) {
-	return function (find_variable_references_debouncer) {
-		return function (extension_search) {
-			return function (field_search) {
-				return function (saving) {
-					return function (last_saved) {
-						return function (adding_part) {
-							return function (tab_state) {
-								return function (pk) {
-									return function (preview) {
-										return function (project) {
-											return function (urls) {
-												return function (share) {
-													return function (extensions) {
-														return function (jme_types) {
-															return function (ui) {
-																return function (numbas) {
-																	return function (default_settings) {
-																		return function (history) {
-																			return {adding_part: adding_part, default_settings: default_settings, extension_search: extension_search, extensions: extensions, field_search: field_search, find_variable_references_debouncer: find_variable_references_debouncer, generate_variables_debouncer: generate_variables_debouncer, history: history, jme_types: jme_types, last_saved: last_saved, numbas: numbas, pk: pk, preview: preview, project: project, saving: saving, share: share, tab_state: tab_state, ui: ui, urls: urls};
+var $author$project$QuestionEditor$ActiveModelRecord = function (id_acc) {
+	return function (generate_variables_debouncer) {
+		return function (find_variable_references_debouncer) {
+			return function (extension_search) {
+				return function (field_search) {
+					return function (saving) {
+						return function (last_saved) {
+							return function (adding_part) {
+								return function (drag_variable_state) {
+									return function (tab_state) {
+										return function (pk) {
+											return function (preview) {
+												return function (project) {
+													return function (urls) {
+														return function (share) {
+															return function (extensions) {
+																return function (jme_types) {
+																	return function (ui) {
+																		return function (numbas) {
+																			return function (default_settings) {
+																				return function (history) {
+																					return {adding_part: adding_part, default_settings: default_settings, drag_variable_state: drag_variable_state, extension_search: extension_search, extensions: extensions, field_search: field_search, find_variable_references_debouncer: find_variable_references_debouncer, generate_variables_debouncer: generate_variables_debouncer, history: history, id_acc: id_acc, jme_types: jme_types, last_saved: last_saved, numbas: numbas, pk: pk, preview: preview, project: project, saving: saving, share: share, tab_state: tab_state, ui: ui, urls: urls};
+																				};
+																			};
 																		};
 																	};
 																};
@@ -6855,9 +6859,9 @@ var $author$project$QuestionEditor$decode_part = function (default_settings) {
 				$elm$json$Json$Decode$succeed(
 					$author$project$QuestionEditor$new_part(default_settings)))));
 };
-var $author$project$QuestionEditor$Variable = F7(
-	function (value, automatically_created, locked, references, computed, settings, template) {
-		return {automatically_created: automatically_created, computed: computed, locked: locked, references: references, settings: settings, template: template, value: value};
+var $author$project$QuestionEditor$Variable = F8(
+	function (id, value, automatically_created, locked, references, computed, settings, template) {
+		return {automatically_created: automatically_created, computed: computed, id: id, locked: locked, references: references, settings: settings, template: template, value: value};
 	});
 var $author$project$QuestionEditor$decode_variable = function (default_settings) {
 	var variable_defaults = A2(
@@ -6880,7 +6884,7 @@ var $author$project$QuestionEditor$decode_variable = function (default_settings)
 				$author$project$Settings$fromValue(variable_defaults),
 				$elm$json$Json$Decode$value),
 			$elm$json$Json$Decode$succeed(
-				A5($author$project$QuestionEditor$Variable, $elm$core$Maybe$Nothing, false, false, _List_Nil, $author$project$Settings$empty))));
+				A6($author$project$QuestionEditor$Variable, 0, $elm$core$Maybe$Nothing, false, false, _List_Nil, $author$project$Settings$empty))));
 };
 var $elm$core$Set$Set_elm_builtin = function (a) {
 	return {$: 'Set_elm_builtin', a: a};
@@ -7040,8 +7044,27 @@ var $author$project$QuestionEditor$decode_question = function (default_settings)
 								A2(
 								$elm$json$Json$Decode$field,
 								'variables',
-								$elm$json$Json$Decode$dict(
-									$author$project$QuestionEditor$decode_variable(default_settings))),
+								A2(
+									$elm$json$Json$Decode$map,
+									A2(
+										$elm$core$Basics$composeR,
+										$elm$core$Dict$toList,
+										A2(
+											$elm$core$Basics$composeR,
+											$elm$core$List$indexedMap(
+												F2(
+													function (i, _v2) {
+														var k = _v2.a;
+														var v = _v2.b;
+														return _Utils_Tuple2(
+															k,
+															_Utils_update(
+																v,
+																{id: i}));
+													})),
+											$elm$core$Dict$fromList)),
+									$elm$json$Json$Decode$dict(
+										$author$project$QuestionEditor$decode_variable(default_settings)))),
 								$elm$json$Json$Decode$succeed($elm$core$Dict$empty)
 							]))),
 				A2(
@@ -7470,6 +7493,38 @@ var $author$project$FilterList$init = '';
 var $author$project$History$init = function (state) {
 	return {current: state, future: _List_Nil, past: _List_Nil, small_change: false};
 };
+var $author$project$Reorder$init_state = {dragging: $elm$core$Maybe$Nothing, dragging_over: $elm$core$Maybe$Nothing};
+var $elm$core$List$maximum = function (list) {
+	if (list.b) {
+		var x = list.a;
+		var xs = list.b;
+		return $elm$core$Maybe$Just(
+			A3($elm$core$List$foldl, $elm$core$Basics$max, x, xs));
+	} else {
+		return $elm$core$Maybe$Nothing;
+	}
+};
+var $author$project$QuestionEditor$set_id_acc = function (model) {
+	var question = model.history.current;
+	var n = A2(
+		$elm$core$Maybe$withDefault,
+		0,
+		$elm$core$List$maximum(
+			A2(
+				$elm$core$List$map,
+				function ($) {
+					return $.id;
+				},
+				A2(
+					$elm$core$List$concatMap,
+					function ($) {
+						return $.variables;
+					},
+					question.variable_groups))));
+	return _Utils_update(
+		model,
+		{id_acc: n + 1});
+};
 var $Gizra$elm_debouncer$Debouncer$Internal$Debouncer = F2(
 	function (a, b) {
 		return {$: 'Debouncer', a: a, b: b};
@@ -7498,97 +7553,102 @@ var $Gizra$elm_debouncer$Debouncer$Internal$toDebouncer = function (config) {
 var $Gizra$elm_debouncer$Debouncer$Basic$toDebouncer = $Gizra$elm_debouncer$Debouncer$Internal$toDebouncer;
 var $Gizra$elm_debouncer$Debouncer$Messages$toDebouncer = $Gizra$elm_debouncer$Debouncer$Basic$toDebouncer;
 var $author$project$QuestionEditor$decode_flags = A2(
-	$elm$json$Json$Decode$andThen,
-	function (partial) {
-		return A3(
-			$author$project$QuestionEditor$andThen2,
-			F2(
-				function (numbas, default_settings) {
-					return A2(
-						$elm$json$Json$Decode$map,
-						function (q) {
-							return A3(
-								partial,
-								numbas,
-								default_settings,
-								$author$project$History$init(q));
-						},
-						A2(
-							$elm$json$Json$Decode$at,
-							_List_fromArray(
-								['item_json', 'itemJSON', 'JSONContent']),
-							$author$project$QuestionEditor$decode_question(default_settings)));
-				}),
-			A2($elm$json$Json$Decode$field, 'Numbas', $elm$json$Json$Decode$value),
-			A2($elm$json$Json$Decode$field, 'default_settings', $elm$json$Json$Decode$value));
-	},
+	$elm$json$Json$Decode$map,
+	$author$project$QuestionEditor$set_id_acc,
 	A2(
-		$elm_community$json_extra$Json$Decode$Extra$andMap,
-		$author$project$QuestionEditor$decode_ui,
+		$elm$json$Json$Decode$andThen,
+		function (partial) {
+			return A3(
+				$author$project$QuestionEditor$andThen2,
+				F2(
+					function (numbas, default_settings) {
+						return A2(
+							$elm$json$Json$Decode$map,
+							function (q) {
+								return A3(
+									partial,
+									numbas,
+									default_settings,
+									$author$project$History$init(q));
+							},
+							A2(
+								$elm$json$Json$Decode$at,
+								_List_fromArray(
+									['item_json', 'itemJSON', 'JSONContent']),
+								$author$project$QuestionEditor$decode_question(default_settings)));
+					}),
+				A2($elm$json$Json$Decode$field, 'Numbas', $elm$json$Json$Decode$value),
+				A2($elm$json$Json$Decode$field, 'default_settings', $elm$json$Json$Decode$value));
+		},
 		A2(
 			$elm_community$json_extra$Json$Decode$Extra$andMap,
-			A2(
-				$elm$json$Json$Decode$field,
-				'jme_types',
-				$elm$json$Json$Decode$list($elm$json$Json$Decode$string)),
+			$author$project$QuestionEditor$decode_ui,
 			A2(
 				$elm_community$json_extra$Json$Decode$Extra$andMap,
 				A2(
-					$elm$json$Json$Decode$at,
-					_List_fromArray(
-						['item_json', 'numbasExtensions']),
-					$elm$json$Json$Decode$list($author$project$QuestionEditor$decode_extension)),
+					$elm$json$Json$Decode$field,
+					'jme_types',
+					$elm$json$Json$Decode$list($elm$json$Json$Decode$string)),
 				A2(
 					$elm_community$json_extra$Json$Decode$Extra$andMap,
 					A2(
 						$elm$json$Json$Decode$at,
 						_List_fromArray(
-							['item_json', 'share']),
-						$author$project$QuestionEditor$decode_share),
+							['item_json', 'numbasExtensions']),
+						$elm$json$Json$Decode$list($author$project$QuestionEditor$decode_extension)),
 					A2(
 						$elm_community$json_extra$Json$Decode$Extra$andMap,
 						A2(
 							$elm$json$Json$Decode$at,
 							_List_fromArray(
-								['item_json', 'urls']),
-							$author$project$QuestionEditor$decode_urls),
+								['item_json', 'share']),
+							$author$project$QuestionEditor$decode_share),
 						A2(
 							$elm_community$json_extra$Json$Decode$Extra$andMap,
 							A2(
 								$elm$json$Json$Decode$at,
 								_List_fromArray(
-									['item_json', 'project']),
-								$author$project$QuestionEditor$decode_project),
+									['item_json', 'urls']),
+								$author$project$QuestionEditor$decode_urls),
 							A2(
 								$elm_community$json_extra$Json$Decode$Extra$andMap,
 								A2(
 									$elm$json$Json$Decode$at,
 									_List_fromArray(
-										['item_json', 'preview']),
-									$author$project$QuestionEditor$decode_preview),
+										['item_json', 'project']),
+									$author$project$QuestionEditor$decode_project),
 								A2(
 									$elm_community$json_extra$Json$Decode$Extra$andMap,
 									A2(
 										$elm$json$Json$Decode$at,
 										_List_fromArray(
-											['item_json', 'itemJSON', 'id']),
-										$elm$json$Json$Decode$int),
+											['item_json', 'preview']),
+										$author$project$QuestionEditor$decode_preview),
 									A2(
 										$elm_community$json_extra$Json$Decode$Extra$andMap,
-										A2($elm$json$Json$Decode$field, 'tab_state', $author$project$Tabber$decode_state),
-										$elm$json$Json$Decode$succeed(
-											A7(
-												$author$project$QuestionEditor$ActiveModelRecord,
-												$Gizra$elm_debouncer$Debouncer$Messages$toDebouncer(
-													$Gizra$elm_debouncer$Debouncer$Messages$debounce(500)),
-												$Gizra$elm_debouncer$Debouncer$Messages$toDebouncer(
-													$Gizra$elm_debouncer$Debouncer$Messages$debounce(500)),
-												$author$project$FilterList$init,
-												$author$project$FilterList$init,
-												$author$project$QuestionEditor$Saved(
-													$elm$core$Result$Ok(_Utils_Tuple0)),
-												$elm$core$Maybe$Nothing,
-												$elm$core$Maybe$Nothing))))))))))));
+										A2(
+											$elm$json$Json$Decode$at,
+											_List_fromArray(
+												['item_json', 'itemJSON', 'id']),
+											$elm$json$Json$Decode$int),
+										A2(
+											$elm_community$json_extra$Json$Decode$Extra$andMap,
+											A2($elm$json$Json$Decode$field, 'tab_state', $author$project$Tabber$decode_state),
+											$elm$json$Json$Decode$succeed(
+												A9(
+													$author$project$QuestionEditor$ActiveModelRecord,
+													0,
+													$Gizra$elm_debouncer$Debouncer$Messages$toDebouncer(
+														$Gizra$elm_debouncer$Debouncer$Messages$debounce(500)),
+													$Gizra$elm_debouncer$Debouncer$Messages$toDebouncer(
+														$Gizra$elm_debouncer$Debouncer$Messages$debounce(500)),
+													$author$project$FilterList$init,
+													$author$project$FilterList$init,
+													$author$project$QuestionEditor$Saved(
+														$elm$core$Result$Ok(_Utils_Tuple0)),
+													$elm$core$Maybe$Nothing,
+													$elm$core$Maybe$Nothing,
+													$author$project$Reorder$init_state)))))))))))));
 var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
 var $author$project$QuestionEditor$nocmd = function (model) {
 	return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
@@ -7635,12 +7695,18 @@ var $author$project$QuestionEditor$ChangeVariableComputed = F2(
 	});
 var $author$project$QuestionEditor$Changed = {$: 'Changed'};
 var $author$project$QuestionEditor$ComputedSetting = {$: 'ComputedSetting'};
-var $author$project$QuestionEditor$NoChange = {$: 'NoChange'};
+var $author$project$QuestionEditor$DragVariable = function (a) {
+	return {$: 'DragVariable', a: a};
+};
+var $author$project$History$NoChange = {$: 'NoChange'};
 var $author$project$QuestionEditor$Save = function (a) {
 	return {$: 'Save', a: a};
 };
 var $author$project$QuestionEditor$Saving = function (a) {
 	return {$: 'Saving', a: a};
+};
+var $author$project$QuestionEditor$SetVariableGroups = function (a) {
+	return {$: 'SetVariableGroups', a: a};
 };
 var $author$project$QuestionEditor$UpdatePart = F2(
 	function (a, b) {
@@ -7903,7 +7969,6 @@ var $elm_community$json_extra$Json$Decode$Extra$fromMaybe = F2(
 			return $elm$json$Json$Decode$fail(error);
 		}
 	});
-var $elm$core$Debug$log = _Debug_log;
 var $elm$core$Platform$Cmd$map = _Platform_map;
 var $author$project$History$no_change = F2(
 	function (state, history) {
@@ -8452,6 +8517,34 @@ var $author$project$History$redo = function (history) {
 				small_change: false
 			});
 	}
+};
+var $author$project$QuestionEditor$variable_group_id = function (gi) {
+	return 'variable-group-' + $author$project$Util$fi(gi);
+};
+var $author$project$QuestionEditor$variable_row_id = function (_v0) {
+	var gi = _v0.a;
+	var i = _v0.b;
+	return 'variable-row-' + ($author$project$Util$fi(gi) + ('-' + $author$project$Util$fi(i)));
+};
+var $author$project$QuestionEditor$variable_tab_id = function (variable) {
+	return 'variable-' + $author$project$Util$fi(variable.id);
+};
+var $author$project$QuestionEditor$reorder_variables_model = function (model) {
+	var question = model.history.current;
+	var config = {
+		group_id: $author$project$QuestionEditor$variable_group_id,
+		item_handle_id: function (v) {
+			return 'variables-tab-' + $author$project$QuestionEditor$variable_tab_id(v);
+		},
+		item_id: $author$project$QuestionEditor$variable_row_id
+	};
+	var collection = A2(
+		$elm$core$List$map,
+		function (g) {
+			return _Utils_Tuple2(g, g.variables);
+		},
+		question.variable_groups);
+	return _Utils_Tuple3(model.drag_variable_state, config, collection);
 };
 var $author$project$QuestionEditor$FinishedSaving = function (a) {
 	return {$: 'FinishedSaving', a: a};
@@ -9541,7 +9634,12 @@ var $Gizra$elm_debouncer$Debouncer$Messages$update = F4(
 var $author$project$FilterList$update = function (_v0) {
 	return $elm$core$Basics$identity;
 };
-var $author$project$Tabber$NoOp = {$: 'NoOp'};
+var $author$project$Reorder$After = {$: 'After'};
+var $author$project$Reorder$Before = {$: 'Before'};
+var $author$project$Reorder$NoOp = {$: 'NoOp'};
+var $author$project$Reorder$SetDragOver = function (a) {
+	return {$: 'SetDragOver', a: a};
+};
 var $elm$core$Task$onError = _Scheduler_onError;
 var $elm$core$Task$attempt = F2(
 	function (resultToMessage, task) {
@@ -9562,88 +9660,6 @@ var $elm$core$Task$attempt = F2(
 						task))));
 	});
 var $elm$browser$Browser$Dom$focus = _Browser_call('focus');
-var $author$project$Tabber$save_tab_state = _Platform_outgoingPort('save_tab_state', $elm$core$Basics$identity);
-var $author$project$Tabber$update = F2(
-	function (msg, state) {
-		switch (msg.$) {
-			case 'SetTab':
-				var key = msg.a;
-				var id = msg.b;
-				var nstate = A3($elm$core$Dict$insert, key, id, state);
-				return _Utils_Tuple2(
-					nstate,
-					$elm$core$Platform$Cmd$batch(
-						_List_fromArray(
-							[
-								$author$project$Tabber$save_tab_state(
-								A3($elm$json$Json$Encode$dict, $elm$core$Basics$identity, $elm$json$Json$Encode$string, nstate)),
-								A2(
-								$elm$core$Task$attempt,
-								function (_v1) {
-									return $author$project$Tabber$NoOp;
-								},
-								$elm$browser$Browser$Dom$focus(key + ('-tab-' + id)))
-							])));
-			case 'MoveTab':
-				return _Utils_Tuple2(state, $elm$core$Platform$Cmd$none);
-			default:
-				return _Utils_Tuple2(state, $elm$core$Platform$Cmd$none);
-		}
-	});
-var $author$project$QuestionEditor$BigChange = {$: 'BigChange'};
-var $author$project$QuestionEditor$FinalSetting = {$: 'FinalSetting'};
-var $author$project$QuestionEditor$GeneratedPartInfo = function (answer) {
-	return {answer: answer};
-};
-var $author$project$QuestionEditor$SmallChange = {$: 'SmallChange'};
-var $author$project$QuestionEditor$VariableGenerationResult = F2(
-	function (value, result) {
-		return {result: result, value: value};
-	});
-var $author$project$QuestionEditor$VariablesGenerationResult = F3(
-	function (conditionSatisfied, variables, scope) {
-		return {conditionSatisfied: conditionSatisfied, scope: scope, variables: variables};
-	});
-var $author$project$QuestionEditor$map_part_container = function (fn) {
-	return $author$project$QuestionEditor$apply_part_container(
-		A2($elm$core$Basics$composeR, fn, $author$project$QuestionEditor$PartContainer));
-};
-var $author$project$QuestionEditor$set_parts = F2(
-	function (kind, parts) {
-		return $author$project$QuestionEditor$map_part_container(
-			function (c) {
-				switch (kind.$) {
-					case 'TopPart':
-						return _Utils_update(
-							c,
-							{parts: parts});
-					case 'Gap':
-						return _Utils_update(
-							c,
-							{gaps: parts});
-					case 'Step':
-						return _Utils_update(
-							c,
-							{steps: parts});
-					default:
-						return _Utils_update(
-							c,
-							{alternatives: parts});
-				}
-			});
-	});
-var $author$project$QuestionEditor$add_part = F3(
-	function (kind, p, c) {
-		var existing = A2($author$project$QuestionEditor$part_getter, kind, c);
-		return A3(
-			$author$project$QuestionEditor$set_parts,
-			kind,
-			_Utils_ap(
-				existing,
-				_List_fromArray(
-					[p])),
-			c);
-	});
 var $elm$core$List$drop = F2(
 	function (n, list) {
 		drop:
@@ -9664,6 +9680,224 @@ var $elm$core$List$drop = F2(
 				}
 			}
 		}
+	});
+var $elm_community$list_extra$List$Extra$getAt = F2(
+	function (idx, xs) {
+		return (idx < 0) ? $elm$core$Maybe$Nothing : $elm$core$List$head(
+			A2($elm$core$List$drop, idx, xs));
+	});
+var $elm$browser$Browser$Dom$getElement = _Browser_getElement;
+var $author$project$Reorder$index_things = A2(
+	$elm$core$Basics$composeR,
+	A2(
+		$elm$core$List$foldl,
+		F2(
+			function (a, _v0) {
+				var sn = _v0.a;
+				var ol = _v0.b;
+				return _Utils_Tuple2(
+					sn + $elm$core$List$length(a),
+					_Utils_ap(
+						ol,
+						_List_fromArray(
+							[
+								A2(
+								$elm$core$List$indexedMap,
+								F2(
+									function (i, b) {
+										return _Utils_Tuple2(sn + i, b);
+									}),
+								a)
+							])));
+			}),
+		_Utils_Tuple2(0, _List_Nil)),
+	$elm$core$Tuple$second);
+var $elm$core$Maybe$map2 = F3(
+	function (func, ma, mb) {
+		if (ma.$ === 'Nothing') {
+			return $elm$core$Maybe$Nothing;
+		} else {
+			var a = ma.a;
+			if (mb.$ === 'Nothing') {
+				return $elm$core$Maybe$Nothing;
+			} else {
+				var b = mb.a;
+				return $elm$core$Maybe$Just(
+					A2(func, a, b));
+			}
+		}
+	});
+var $author$project$Reorder$move_up = F2(
+	function (i, l) {
+		return function (_v6) {
+			var ol = _v6.a;
+			var carry = _v6.b;
+			if (carry.$ === 'Nothing') {
+				return ol;
+			} else {
+				var a = carry.a;
+				if (!ol.b) {
+					return _List_fromArray(
+						[
+							_List_fromArray(
+							[a])
+						]);
+				} else {
+					var g = ol.a;
+					var rest = ol.b;
+					return A2(
+						$elm$core$List$cons,
+						A2($elm$core$List$cons, a, g),
+						rest);
+				}
+			}
+		}(
+			A3(
+				$elm$core$List$foldr,
+				F2(
+					function (things, _v0) {
+						var out = _v0.a;
+						var carry = _v0.b;
+						var instep = F2(
+							function (_v4, _v5) {
+								var ti = _v4.a;
+								var thing = _v4.b;
+								var ot = _v5.a;
+								var tcarry = _v5.b;
+								if (tcarry.$ === 'Just') {
+									var t = tcarry.a;
+									return _Utils_Tuple2(
+										A2(
+											$elm$core$List$cons,
+											t,
+											A2($elm$core$List$cons, thing, ot)),
+										$elm$core$Maybe$Nothing);
+								} else {
+									return _Utils_eq(ti, i) ? _Utils_Tuple2(
+										ot,
+										$elm$core$Maybe$Just(thing)) : _Utils_Tuple2(
+										A2($elm$core$List$cons, thing, ot),
+										$elm$core$Maybe$Nothing);
+								}
+							});
+						var _v1 = A3(
+							$elm$core$List$foldr,
+							instep,
+							_Utils_Tuple2(_List_Nil, carry),
+							things);
+						var othings = _v1.a;
+						var ocarry = _v1.b;
+						if (carry.$ === 'Just') {
+							var a = carry.a;
+							return _Utils_Tuple2(
+								A2(
+									$elm$core$List$cons,
+									_Utils_ap(
+										A2($elm$core$List$map, $elm$core$Tuple$second, things),
+										_List_fromArray(
+											[a])),
+									out),
+								$elm$core$Maybe$Nothing);
+						} else {
+							return _Utils_Tuple2(
+								A2($elm$core$List$cons, othings, out),
+								ocarry);
+						}
+					}),
+				_Utils_Tuple2(_List_Nil, $elm$core$Maybe$Nothing),
+				$author$project$Reorder$index_things(l)));
+	});
+var $author$project$Reorder$nested_reverse = A2(
+	$elm$core$Basics$composeR,
+	$elm$core$List$map($elm$core$List$reverse),
+	$elm$core$List$reverse);
+var $elm$core$List$sum = function (numbers) {
+	return A3($elm$core$List$foldl, $elm$core$Basics$add, 0, numbers);
+};
+var $author$project$Reorder$revert_index = F2(
+	function (i, c) {
+		var total = $elm$core$List$sum(
+			A2($elm$core$List$map, $elm$core$List$length, c));
+		return (total - i) - 1;
+	});
+var $author$project$Reorder$move_down = F2(
+	function (i, l) {
+		return $author$project$Reorder$nested_reverse(
+			A2(
+				$author$project$Reorder$move_up,
+				A2($author$project$Reorder$revert_index, i, l),
+				$author$project$Reorder$nested_reverse(l)));
+	});
+var $author$project$Reorder$move_to_start = F2(
+	function (i, l) {
+		return function (_v5) {
+			var ol = _v5.a;
+			var carry = _v5.b;
+			if (carry.$ === 'Nothing') {
+				return ol;
+			} else {
+				var a = carry.a;
+				if (!ol.b) {
+					return _List_fromArray(
+						[
+							_List_fromArray(
+							[a])
+						]);
+				} else {
+					var g = ol.a;
+					var rest = ol.b;
+					return A2(
+						$elm$core$List$cons,
+						A2($elm$core$List$cons, a, g),
+						rest);
+				}
+			}
+		}(
+			A3(
+				$elm$core$List$foldr,
+				F2(
+					function (things, _v0) {
+						var out = _v0.a;
+						var carry = _v0.b;
+						var _v1 = A3(
+							$elm$core$List$foldr,
+							F2(
+								function (_v2, _v3) {
+									var ti = _v2.a;
+									var thing = _v2.b;
+									var ot = _v3.a;
+									var tcarry = _v3.b;
+									if (tcarry.$ === 'Just') {
+										var a = tcarry.a;
+										return _Utils_Tuple2(
+											A2($elm$core$List$cons, thing, ot),
+											tcarry);
+									} else {
+										return _Utils_eq(ti, i) ? _Utils_Tuple2(
+											ot,
+											$elm$core$Maybe$Just(thing)) : _Utils_Tuple2(
+											A2($elm$core$List$cons, thing, ot),
+											$elm$core$Maybe$Nothing);
+									}
+								}),
+							_Utils_Tuple2(_List_Nil, carry),
+							things);
+						var othings = _v1.a;
+						var ocarry = _v1.b;
+						return _Utils_Tuple2(
+							A2($elm$core$List$cons, othings, out),
+							ocarry);
+					}),
+				_Utils_Tuple2(_List_Nil, $elm$core$Maybe$Nothing),
+				$author$project$Reorder$index_things(l)));
+	});
+var $author$project$Reorder$move_to_end = F2(
+	function (i, l) {
+		return $author$project$Reorder$nested_reverse(
+			A2(
+				$author$project$Reorder$move_to_start,
+				A2($author$project$Reorder$revert_index, i, l),
+				$author$project$Reorder$nested_reverse(l)));
 	});
 var $elm$core$List$takeReverse = F3(
 	function (n, list, kept) {
@@ -9811,6 +10045,424 @@ var $elm_community$list_extra$List$Extra$updateAt = F3(
 			}
 		}
 	});
+var $author$project$Reorder$move_to_group = F4(
+	function (gi, destination, i, l) {
+		var il = $author$project$Reorder$index_things(l);
+		var irl = A2(
+			$elm$core$List$map,
+			$elm$core$List$map($elm$core$Tuple$second),
+			A2(
+				$elm$core$List$map,
+				$elm$core$List$filter(
+					A2(
+						$elm$core$Basics$composeR,
+						$elm$core$Tuple$first,
+						$elm$core$Basics$neq(i))),
+				il));
+		var mthing = A2(
+			$elm$core$Maybe$map,
+			$elm$core$Tuple$second,
+			$elm$core$List$head(
+				A2(
+					$elm$core$List$concatMap,
+					$elm$core$List$filter(
+						A2(
+							$elm$core$Basics$composeR,
+							$elm$core$Tuple$first,
+							$elm$core$Basics$eq(i))),
+					il)));
+		return A2(
+			$elm$core$Maybe$withDefault,
+			l,
+			A2(
+				$elm$core$Maybe$map,
+				function (thing) {
+					return A3(
+						$elm_community$list_extra$List$Extra$updateAt,
+						gi,
+						function (g) {
+							if (destination.$ === 'Before') {
+								return A2($elm$core$List$cons, thing, g);
+							} else {
+								return _Utils_ap(
+									g,
+									_List_fromArray(
+										[thing]));
+							}
+						},
+						irl);
+				},
+				mthing));
+	});
+var $elm_community$list_extra$List$Extra$findIndexHelp = F3(
+	function (index, predicate, list) {
+		findIndexHelp:
+		while (true) {
+			if (!list.b) {
+				return $elm$core$Maybe$Nothing;
+			} else {
+				var x = list.a;
+				var xs = list.b;
+				if (predicate(x)) {
+					return $elm$core$Maybe$Just(index);
+				} else {
+					var $temp$index = index + 1,
+						$temp$predicate = predicate,
+						$temp$list = xs;
+					index = $temp$index;
+					predicate = $temp$predicate;
+					list = $temp$list;
+					continue findIndexHelp;
+				}
+			}
+		}
+	});
+var $elm_community$list_extra$List$Extra$findIndex = $elm_community$list_extra$List$Extra$findIndexHelp(0);
+var $author$project$Reorder$insertAt = F3(
+	function (i, x, list) {
+		return function (_v2) {
+			var o = _v2.a;
+			var done = _v2.b;
+			return (!done) ? _Utils_ap(
+				o,
+				_List_fromArray(
+					[x])) : o;
+		}(
+			A3(
+				$elm$core$List$foldl,
+				F2(
+					function (_v0, _v1) {
+						var j = _v0.a;
+						var y = _v0.b;
+						var o = _v1.a;
+						var done = _v1.b;
+						return _Utils_eq(j, i) ? _Utils_Tuple2(
+							_Utils_ap(
+								o,
+								_List_fromArray(
+									[x, y])),
+							true) : _Utils_Tuple2(
+							_Utils_ap(
+								o,
+								_List_fromArray(
+									[y])),
+							done);
+					}),
+				_Utils_Tuple2(_List_Nil, false),
+				A2($elm$core$List$indexedMap, $elm$core$Tuple$pair, list)));
+	});
+var $author$project$Reorder$move_to_index = F4(
+	function (_v0, destination, i, l) {
+		var gi = _v0.a;
+		var rj = _v0.b;
+		var il = $author$project$Reorder$index_things(l);
+		var irl = A2(
+			$elm$core$List$map,
+			$elm$core$List$filter(
+				A2(
+					$elm$core$Basics$composeR,
+					$elm$core$Tuple$first,
+					$elm$core$Basics$neq(i))),
+			il);
+		var mthing = $elm$core$List$head(
+			A2(
+				$elm$core$List$concatMap,
+				$elm$core$List$filter(
+					A2(
+						$elm$core$Basics$composeR,
+						$elm$core$Tuple$first,
+						$elm$core$Basics$eq(i))),
+				il));
+		var dj = function () {
+			if (destination.$ === 'Before') {
+				return rj;
+			} else {
+				return rj + 1;
+			}
+		}();
+		var gj = A2(
+			$elm$core$Maybe$withDefault,
+			0,
+			A2(
+				$elm$core$Maybe$map,
+				function (group) {
+					return A2(
+						$elm$core$Maybe$withDefault,
+						$elm$core$List$length(group),
+						A2(
+							$elm_community$list_extra$List$Extra$findIndex,
+							A2(
+								$elm$core$Basics$composeR,
+								$elm$core$Tuple$first,
+								$elm$core$Basics$eq(dj)),
+							group));
+				},
+				A2($elm_community$list_extra$List$Extra$getAt, gi, irl)));
+		var nl = A2(
+			$elm$core$Maybe$withDefault,
+			il,
+			A2(
+				$elm$core$Maybe$map,
+				function (thing) {
+					return A3(
+						$elm_community$list_extra$List$Extra$updateAt,
+						gi,
+						A2($author$project$Reorder$insertAt, gj, thing),
+						irl);
+				},
+				mthing));
+		var j = (_Utils_cmp(i, dj) < 0) ? (dj - 1) : dj;
+		return A2(
+			$elm$core$List$map,
+			$elm$core$List$map($elm$core$Tuple$second),
+			nl);
+	});
+var $author$project$Reorder$nocmd = function (x) {
+	return _Utils_Tuple2(x, $elm$core$Platform$Cmd$none);
+};
+var $author$project$Reorder$update = F2(
+	function (msg, _v0) {
+		var state = _v0.a;
+		var config = _v0.b;
+		var collection = _v0.c;
+		switch (msg.$) {
+			case 'NoOp':
+				return $author$project$Reorder$nocmd(
+					_Utils_Tuple2(state, collection));
+			case 'DragStart':
+				var i = msg.a;
+				return $author$project$Reorder$nocmd(
+					_Utils_Tuple2(
+						_Utils_update(
+							state,
+							{
+								dragging: $elm$core$Maybe$Just(i)
+							}),
+						collection));
+			case 'DragEnd':
+				var i = msg.a;
+				return $author$project$Reorder$nocmd(
+					_Utils_Tuple2(
+						_Utils_update(
+							state,
+							{dragging: $elm$core$Maybe$Nothing, dragging_over: $elm$core$Maybe$Nothing}),
+						collection));
+			case 'DragLeave':
+				var t = msg.a;
+				return $author$project$Reorder$nocmd(
+					_Utils_Tuple2(
+						_Utils_update(
+							state,
+							{
+								dragging_over: _Utils_eq(
+									A2($elm$core$Maybe$map, $elm$core$Tuple$first, state.dragging_over),
+									$elm$core$Maybe$Just(t)) ? $elm$core$Maybe$Nothing : state.dragging_over
+							}),
+						collection));
+			case 'DragOver':
+				var target = msg.a;
+				var y = msg.b;
+				var task = function () {
+					var mid = function (el) {
+						return el.element.y + (el.element.height / 2);
+					};
+					var idb = function () {
+						if (target.$ === 'DropGroup') {
+							var gi = target.a;
+							return config.group_id(gi);
+						} else {
+							var x = target.a;
+							return config.item_id(x);
+						}
+					}();
+					return A2(
+						$elm$core$Task$map,
+						function (eb) {
+							return (_Utils_cmp(
+								y,
+								mid(eb)) < 0) ? $author$project$Reorder$Before : $author$project$Reorder$After;
+						},
+						$elm$browser$Browser$Dom$getElement(idb));
+				}();
+				var tmsg = A2(
+					$elm$core$Task$map,
+					function (d) {
+						return $author$project$Reorder$SetDragOver(
+							$elm$core$Maybe$Just(
+								_Utils_Tuple2(target, d)));
+					},
+					task);
+				var cmd = A2(
+					$elm$core$Task$attempt,
+					$elm$core$Result$withDefault($author$project$Reorder$NoOp),
+					tmsg);
+				return _Utils_Tuple2(
+					_Utils_Tuple2(state, collection),
+					cmd);
+			case 'SetDragOver':
+				var d = msg.a;
+				return $author$project$Reorder$nocmd(
+					_Utils_Tuple2(
+						_Utils_update(
+							state,
+							{dragging_over: d}),
+						collection));
+			case 'Drop':
+				var _v3 = A3($elm$core$Maybe$map2, $elm$core$Tuple$pair, state.dragging, state.dragging_over);
+				if (_v3.$ === 'Nothing') {
+					return $author$project$Reorder$nocmd(
+						_Utils_Tuple2(state, collection));
+				} else {
+					var _v4 = _v3.a;
+					var i = _v4.a;
+					var _v5 = _v4.b;
+					var target = _v5.a;
+					var destination = _v5.b;
+					var things = A2($elm$core$List$map, $elm$core$Tuple$second, collection);
+					var groups = A2($elm$core$List$map, $elm$core$Tuple$first, collection);
+					var fn = function () {
+						if (target.$ === 'DropGroup') {
+							var gi = target.a;
+							return $author$project$Reorder$move_to_group(gi);
+						} else {
+							var _v7 = target.a;
+							var gi = _v7.a;
+							var j = _v7.b;
+							return $author$project$Reorder$move_to_index(
+								_Utils_Tuple2(gi, j));
+						}
+					}();
+					var nthings = A3(fn, destination, i, things);
+					var ncollection = A3($elm$core$List$map2, $elm$core$Tuple$pair, groups, nthings);
+					return $author$project$Reorder$nocmd(
+						_Utils_Tuple2(state, ncollection));
+				}
+			default:
+				var i = msg.a;
+				var direction = msg.b;
+				var things = A2($elm$core$List$map, $elm$core$Tuple$second, collection);
+				var mthing = A2(
+					$elm$core$Maybe$map,
+					$elm$core$Tuple$second,
+					A2(
+						$elm_community$list_extra$List$Extra$getAt,
+						i,
+						$elm$core$List$concat(
+							$author$project$Reorder$index_things(things))));
+				var groups = A2($elm$core$List$map, $elm$core$Tuple$first, collection);
+				var focus_task = function () {
+					if (mthing.$ === 'Just') {
+						var thing = mthing.a;
+						return A2(
+							$elm$core$Task$attempt,
+							function (_v10) {
+								return $author$project$Reorder$NoOp;
+							},
+							$elm$browser$Browser$Dom$focus(
+								config.item_handle_id(thing)));
+					} else {
+						return $elm$core$Platform$Cmd$none;
+					}
+				}();
+				var fn = function () {
+					switch (direction.$) {
+						case 'Previous':
+							return $author$project$Reorder$move_up;
+						case 'Next':
+							return $author$project$Reorder$move_down;
+						case 'First':
+							return $author$project$Reorder$move_to_start;
+						default:
+							return $author$project$Reorder$move_to_end;
+					}
+				}();
+				var nthings = A2(fn, i, things);
+				var ncollection = A3($elm$core$List$map2, $elm$core$Tuple$pair, groups, nthings);
+				return _Utils_Tuple2(
+					_Utils_Tuple2(state, ncollection),
+					focus_task);
+		}
+	});
+var $author$project$Tabber$NoOp = {$: 'NoOp'};
+var $author$project$Tabber$save_tab_state = _Platform_outgoingPort('save_tab_state', $elm$core$Basics$identity);
+var $author$project$Tabber$update = F2(
+	function (msg, state) {
+		if (msg.$ === 'SetTab') {
+			var key = msg.a;
+			var id = msg.b;
+			var nstate = A3($elm$core$Dict$insert, key, id, state);
+			return _Utils_Tuple2(
+				nstate,
+				$elm$core$Platform$Cmd$batch(
+					_List_fromArray(
+						[
+							$author$project$Tabber$save_tab_state(
+							A3($elm$json$Json$Encode$dict, $elm$core$Basics$identity, $elm$json$Json$Encode$string, nstate)),
+							A2(
+							$elm$core$Task$attempt,
+							function (_v1) {
+								return $author$project$Tabber$NoOp;
+							},
+							$elm$browser$Browser$Dom$focus(key + ('-tab-' + id)))
+						])));
+		} else {
+			return _Utils_Tuple2(state, $elm$core$Platform$Cmd$none);
+		}
+	});
+var $author$project$History$BigChange = {$: 'BigChange'};
+var $author$project$QuestionEditor$FinalSetting = {$: 'FinalSetting'};
+var $author$project$QuestionEditor$GeneratedPartInfo = function (answer) {
+	return {answer: answer};
+};
+var $author$project$History$SmallChange = {$: 'SmallChange'};
+var $author$project$QuestionEditor$VariableGenerationResult = F2(
+	function (value, result) {
+		return {result: result, value: value};
+	});
+var $author$project$QuestionEditor$VariablesGenerationResult = F3(
+	function (conditionSatisfied, variables, scope) {
+		return {conditionSatisfied: conditionSatisfied, scope: scope, variables: variables};
+	});
+var $author$project$QuestionEditor$map_part_container = function (fn) {
+	return $author$project$QuestionEditor$apply_part_container(
+		A2($elm$core$Basics$composeR, fn, $author$project$QuestionEditor$PartContainer));
+};
+var $author$project$QuestionEditor$set_parts = F2(
+	function (kind, parts) {
+		return $author$project$QuestionEditor$map_part_container(
+			function (c) {
+				switch (kind.$) {
+					case 'TopPart':
+						return _Utils_update(
+							c,
+							{parts: parts});
+					case 'Gap':
+						return _Utils_update(
+							c,
+							{gaps: parts});
+					case 'Step':
+						return _Utils_update(
+							c,
+							{steps: parts});
+					default:
+						return _Utils_update(
+							c,
+							{alternatives: parts});
+				}
+			});
+	});
+var $author$project$QuestionEditor$add_part = F3(
+	function (kind, p, c) {
+		var existing = A2($author$project$QuestionEditor$part_getter, kind, c);
+		return A3(
+			$author$project$QuestionEditor$set_parts,
+			kind,
+			_Utils_ap(
+				existing,
+				_List_fromArray(
+					[p])),
+			c);
+	});
 var $author$project$QuestionEditor$update_part_container = F3(
 	function (path, fn, container) {
 		if (!path.b) {
@@ -9861,7 +10513,7 @@ var $author$project$Settings$address_to_string = A2(
 	$elm$core$Basics$composeR,
 	$elm$core$List$map($author$project$Settings$address_item_to_string),
 	$elm$core$String$join('.'));
-var $author$project$QuestionEditor$blank_variable = {automatically_created: false, computed: $author$project$Settings$empty, locked: false, references: _List_Nil, settings: $author$project$Settings$empty, template: 'anything', value: $elm$core$Maybe$Nothing};
+var $author$project$QuestionEditor$blank_variable = {automatically_created: false, computed: $author$project$Settings$empty, id: 0, locked: false, references: _List_Nil, settings: $author$project$Settings$empty, template: 'anything', value: $elm$core$Maybe$Nothing};
 var $author$project$Settings$Index = function (a) {
 	return {$: 'Index', a: a};
 };
@@ -10040,11 +10692,6 @@ var $author$project$Tabber$fields_dict = A2(
 var $author$project$QuestionEditor$function_tab_id = function (i) {
 	return 'function-' + $author$project$Util$fi(i);
 };
-var $elm_community$list_extra$List$Extra$getAt = F2(
-	function (idx, xs) {
-		return (idx < 0) ? $elm$core$Maybe$Nothing : $elm$core$List$head(
-			A2($elm$core$List$drop, idx, xs));
-	});
 var $author$project$QuestionEditor$go_to_reference = function (_v0) {
 	var tabs = _v0.a;
 	var field = _v0.b;
@@ -10096,6 +10743,9 @@ var $author$project$QuestionEditor$DeletePart = function (a) {
 };
 var $author$project$QuestionEditor$DeleteVariable = function (a) {
 	return {$: 'DeleteVariable', a: a};
+};
+var $author$project$Reorder$DropItem = function (a) {
+	return {$: 'DropItem', a: a};
 };
 var $author$project$QuestionEditor$ExploreMode = {$: 'ExploreMode'};
 var $author$project$QuestionEditor$FeedbackMessage = F6(
@@ -10385,6 +11035,141 @@ var $elm$core$Set$diff = F2(
 			A2($elm$core$Dict$diff, dict1, dict2));
 	});
 var $elm$html$Html$Attributes$disabled = $elm$html$Html$Attributes$boolProperty('disabled');
+var $author$project$Reorder$drag_classes = F2(
+	function (_v0, target) {
+		var state = _v0.a;
+		var config = _v0.b;
+		var groups = _v0.c;
+		return _List_fromArray(
+			[
+				_Utils_Tuple2(
+				'dragover',
+				_Utils_eq(
+					A2($elm$core$Maybe$map, $elm$core$Tuple$first, state.dragging_over),
+					$elm$core$Maybe$Just(target))),
+				_Utils_Tuple2(
+				'dropping-before',
+				_Utils_eq(
+					state.dragging_over,
+					$elm$core$Maybe$Just(
+						_Utils_Tuple2(target, $author$project$Reorder$Before)))),
+				_Utils_Tuple2(
+				'dropping-after',
+				_Utils_eq(
+					state.dragging_over,
+					$elm$core$Maybe$Just(
+						_Utils_Tuple2(target, $author$project$Reorder$After)))),
+				_Utils_Tuple2('drop-target', true)
+			]);
+	});
+var $author$project$Reorder$DragEnd = function (a) {
+	return {$: 'DragEnd', a: a};
+};
+var $author$project$Reorder$DragStart = function (a) {
+	return {$: 'DragStart', a: a};
+};
+var $author$project$Reorder$KeyMove = F2(
+	function (a, b) {
+		return {$: 'KeyMove', a: a, b: b};
+	});
+var $author$project$Reorder$First = {$: 'First'};
+var $author$project$Reorder$Last = {$: 'Last'};
+var $author$project$Reorder$Next = {$: 'Next'};
+var $author$project$Reorder$Previous = {$: 'Previous'};
+var $author$project$Ui$KeyPress = F6(
+	function (key, shift, ctrl, alt, meta, repeat) {
+		return {alt: alt, ctrl: ctrl, key: key, meta: meta, repeat: repeat, shift: shift};
+	});
+var $author$project$Ui$decode_keypress = A2(
+	$elm_community$json_extra$Json$Decode$Extra$andMap,
+	A2($elm$json$Json$Decode$field, 'repeat', $elm$json$Json$Decode$bool),
+	A2(
+		$elm_community$json_extra$Json$Decode$Extra$andMap,
+		A2($elm$json$Json$Decode$field, 'metaKey', $elm$json$Json$Decode$bool),
+		A2(
+			$elm_community$json_extra$Json$Decode$Extra$andMap,
+			A2($elm$json$Json$Decode$field, 'altKey', $elm$json$Json$Decode$bool),
+			A2(
+				$elm_community$json_extra$Json$Decode$Extra$andMap,
+				A2($elm$json$Json$Decode$field, 'ctrlKey', $elm$json$Json$Decode$bool),
+				A2(
+					$elm_community$json_extra$Json$Decode$Extra$andMap,
+					A2($elm$json$Json$Decode$field, 'shiftKey', $elm$json$Json$Decode$bool),
+					A2(
+						$elm_community$json_extra$Json$Decode$Extra$andMap,
+						A2($elm$json$Json$Decode$field, 'key', $elm$json$Json$Decode$string),
+						$elm$json$Json$Decode$succeed($author$project$Ui$KeyPress)))))));
+var $author$project$Reorder$handle_keypress = A2(
+	$elm$json$Json$Decode$andThen,
+	function (press) {
+		var direction_map = $elm$core$Dict$fromList(
+			_List_fromArray(
+				[
+					_Utils_Tuple2('ArrowUp', $author$project$Reorder$Previous),
+					_Utils_Tuple2('ArrowLeft', $author$project$Reorder$Previous),
+					_Utils_Tuple2('ArrowRight', $author$project$Reorder$Next),
+					_Utils_Tuple2('ArrowDown', $author$project$Reorder$Next),
+					_Utils_Tuple2('Home', $author$project$Reorder$First),
+					_Utils_Tuple2('End', $author$project$Reorder$Last)
+				]));
+		return A2(
+			$elm$core$Maybe$withDefault,
+			$elm$json$Json$Decode$fail('unhandled key'),
+			A2(
+				$elm$core$Maybe$map,
+				$elm$json$Json$Decode$succeed,
+				A2($elm$core$Dict$get, press.key, direction_map)));
+	},
+	A2(
+		$elm$json$Json$Decode$andThen,
+		function (press) {
+			return press.shift ? $elm$json$Json$Decode$succeed(press) : $elm$json$Json$Decode$fail('no');
+		},
+		$author$project$Ui$decode_keypress));
+var $elm$virtual_dom$VirtualDom$MayPreventDefault = function (a) {
+	return {$: 'MayPreventDefault', a: a};
+};
+var $elm$html$Html$Events$preventDefaultOn = F2(
+	function (event, decoder) {
+		return A2(
+			$elm$virtual_dom$VirtualDom$on,
+			event,
+			$elm$virtual_dom$VirtualDom$MayPreventDefault(decoder));
+	});
+var $author$project$Reorder$draggable_attributes = function (target) {
+	if (target.$ === 'DropItem') {
+		var _v1 = target.a;
+		var gi = _v1.a;
+		var i = _v1.b;
+		return _List_fromArray(
+			[
+				A2(
+				$elm$html$Html$Events$on,
+				'dragstart',
+				$elm$json$Json$Decode$succeed(
+					$author$project$Reorder$DragStart(i))),
+				A2(
+				$elm$html$Html$Events$on,
+				'dragend',
+				$elm$json$Json$Decode$succeed(
+					$author$project$Reorder$DragEnd(i))),
+				A2(
+				$elm$html$Html$Events$preventDefaultOn,
+				'keydown',
+				A2(
+					$elm$json$Json$Decode$map,
+					function (m) {
+						return _Utils_Tuple2(
+							A2($author$project$Reorder$KeyMove, i, m),
+							true);
+					},
+					$author$project$Reorder$handle_keypress)),
+				A2($elm$html$Html$Attributes$attribute, 'draggable', 'true')
+			]);
+	} else {
+		return _List_Nil;
+	}
+};
 var $author$project$Util$dropRight = function (n) {
 	return A2(
 		$elm$core$Basics$composeR,
@@ -10415,6 +11200,64 @@ var $elm_community$list_extra$List$Extra$dropWhile = F2(
 			}
 		}
 	});
+var $author$project$Reorder$DragLeave = function (a) {
+	return {$: 'DragLeave', a: a};
+};
+var $author$project$Reorder$DragOver = F2(
+	function (a, b) {
+		return {$: 'DragOver', a: a, b: b};
+	});
+var $author$project$Reorder$Drop = {$: 'Drop'};
+var $elm$virtual_dom$VirtualDom$Custom = function (a) {
+	return {$: 'Custom', a: a};
+};
+var $elm$html$Html$Events$custom = F2(
+	function (event, decoder) {
+		return A2(
+			$elm$virtual_dom$VirtualDom$on,
+			event,
+			$elm$virtual_dom$VirtualDom$Custom(decoder));
+	});
+var $author$project$Reorder$final_msg = function (message) {
+	return {message: message, preventDefault: true, stopPropagation: true};
+};
+var $author$project$Reorder$onWithY = F2(
+	function (name, msg) {
+		return A2(
+			$elm$html$Html$Events$custom,
+			name,
+			A2(
+				$elm$json$Json$Decode$map,
+				A2($elm$core$Basics$composeR, msg, $author$project$Reorder$final_msg),
+				A2($elm$json$Json$Decode$field, 'clientY', $elm$json$Json$Decode$float)));
+	});
+var $author$project$Reorder$drop_attributes = function (target) {
+	return _List_fromArray(
+		[
+			A2(
+			$author$project$Reorder$onWithY,
+			'dragenter',
+			$author$project$Reorder$DragOver(target)),
+			A2(
+			$author$project$Reorder$onWithY,
+			'dragover',
+			$author$project$Reorder$DragOver(target)),
+			A2(
+			$elm$html$Html$Events$custom,
+			'dragleave',
+			$elm$json$Json$Decode$succeed(
+				{
+					message: $author$project$Reorder$DragLeave(target),
+					preventDefault: true,
+					stopPropagation: true
+				})),
+			A2(
+			$elm$html$Html$Events$custom,
+			'drop',
+			$elm$json$Json$Decode$succeed(
+				$author$project$Reorder$final_msg($author$project$Reorder$Drop)))
+		]);
+};
 var $elm$html$Html$em = _VirtualDom_node('em');
 var $author$project$QuestionEditor$empty_part_container = $author$project$QuestionEditor$PartContainer(
 	{alternatives: _List_Nil, gaps: _List_Nil, parts: _List_Nil, steps: _List_Nil});
@@ -10596,6 +11439,46 @@ var $author$project$Settings$indexWhereName = function (name) {
 					$elm$json$Json$Encode$string(name))
 				])));
 };
+var $author$project$Reorder$index_collection = A2(
+	$elm$core$Basics$composeR,
+	A2(
+		$elm$core$List$foldl,
+		F2(
+			function (_v0, _v1) {
+				var g = _v0.a;
+				var a = _v0.b;
+				var sn = _v1.a;
+				var ol = _v1.b;
+				return _Utils_Tuple2(
+					sn + $elm$core$List$length(a),
+					_Utils_ap(
+						ol,
+						_List_fromArray(
+							[
+								_Utils_Tuple2(
+								g,
+								A2(
+									$elm$core$List$indexedMap,
+									F2(
+										function (i, b) {
+											return _Utils_Tuple2(sn + i, b);
+										}),
+									a))
+							])));
+			}),
+		_Utils_Tuple2(0, _List_Nil)),
+	A2(
+		$elm$core$Basics$composeR,
+		$elm$core$Tuple$second,
+		$elm$core$List$indexedMap(
+			F2(
+				function (gi, _v2) {
+					var g = _v2.a;
+					var l = _v2.b;
+					return _Utils_Tuple2(
+						_Utils_Tuple2(gi, g),
+						l);
+				}))));
 var $elm$core$Dict$filter = F2(
 	function (isGood, dict) {
 		return A3(
@@ -10782,6 +11665,8 @@ var $elm$html$Html$legend = _VirtualDom_node('legend');
 var $elm$html$Html$li = _VirtualDom_node('li');
 var $elm$virtual_dom$VirtualDom$map = _VirtualDom_map;
 var $elm$html$Html$map = $elm$virtual_dom$VirtualDom$map;
+var $elm$virtual_dom$VirtualDom$mapAttribute = _VirtualDom_mapAttribute;
+var $elm$html$Html$Attributes$map = $elm$virtual_dom$VirtualDom$mapAttribute;
 var $author$project$QuestionEditor$map_property_field = F2(
 	function (fn, field) {
 		return _Utils_update(
@@ -10885,46 +11770,11 @@ var $author$project$QuestionEditor$multi_select_property = F3(
 				]));
 	});
 var $elm$html$Html$nav = _VirtualDom_node('nav');
-var $author$project$Util$nested_count = function (list) {
-	return A3(
-		$elm$core$List$foldl,
-		F2(
-			function (_v0, _v1) {
-				var a = _v0.a;
-				var bs = _v0.b;
-				var n = _v1.a;
-				var oas = _v1.b;
-				var _v2 = A3(
-					$elm$core$List$foldl,
-					F2(
-						function (b, _v3) {
-							var nb = _v3.a;
-							var obs = _v3.b;
-							return _Utils_Tuple2(
-								nb + 1,
-								_Utils_ap(
-									obs,
-									_List_fromArray(
-										[
-											_Utils_Tuple2(nb, b)
-										])));
-						}),
-					_Utils_Tuple2(n, _List_Nil),
-					bs);
-				var nn = _v2.a;
-				var nbs = _v2.b;
-				return _Utils_Tuple2(
-					nn,
-					_Utils_ap(
-						oas,
-						_List_fromArray(
-							[
-								_Utils_Tuple2(a, nbs)
-							])));
-			}),
-		_Utils_Tuple2(0, _List_Nil),
-		list).b;
+var $elm$virtual_dom$VirtualDom$keyedNode = function (tag) {
+	return _VirtualDom_keyedNode(
+		_VirtualDom_noScript(tag));
 };
+var $elm$html$Html$Keyed$node = $elm$virtual_dom$VirtualDom$keyedNode;
 var $author$project$QuestionEditor$numberNotationStyles = _List_fromArray(
 	[
 		{description: 'No thousands separator; dot for decimal point.', label: 'English (Plain)', value: 'plain'},
@@ -10941,16 +11791,6 @@ var $elm$html$Html$ol = _VirtualDom_node('ol');
 var $elm$html$Html$Events$alwaysPreventDefault = function (msg) {
 	return _Utils_Tuple2(msg, true);
 };
-var $elm$virtual_dom$VirtualDom$MayPreventDefault = function (a) {
-	return {$: 'MayPreventDefault', a: a};
-};
-var $elm$html$Html$Events$preventDefaultOn = F2(
-	function (event, decoder) {
-		return A2(
-			$elm$virtual_dom$VirtualDom$on,
-			event,
-			$elm$virtual_dom$VirtualDom$MayPreventDefault(decoder));
-	});
 var $elm$html$Html$Events$onSubmit = function (msg) {
 	return A2(
 		$elm$html$Html$Events$preventDefaultOn,
@@ -11492,13 +12332,18 @@ var $author$project$QuestionEditor$string_list_property = F2(
 	});
 var $author$project$Tabber$First = {$: 'First'};
 var $author$project$Tabber$Last = {$: 'Last'};
-var $author$project$Tabber$MoveTab = F3(
-	function (a, b, c) {
-		return {$: 'MoveTab', a: a, b: b, c: c};
-	});
 var $author$project$Tabber$Next = {$: 'Next'};
 var $author$project$Tabber$Previous = {$: 'Previous'};
 var $author$project$Aria$controls = $elm$html$Html$Attributes$attribute('aria-controls');
+var $author$project$Aria$role = $elm$html$Html$Attributes$attribute('role');
+var $author$project$Aria$selected = A2(
+	$elm$core$Basics$composeL,
+	$elm$html$Html$Attributes$attribute('aria-selected'),
+	$author$project$Aria$bool_str);
+var $author$project$Tabber$tab_id = F2(
+	function (tabber, tab) {
+		return $author$project$Tabber$tabber_name(tabber) + ('-tab-' + tab.id);
+	});
 var $author$project$Tabber$tabber_allow_empty = A2(
 	$elm$core$Basics$composeR,
 	$author$project$Tabber$unwrap_tabber,
@@ -11535,37 +12380,17 @@ var $author$project$Tabber$current_tab = F2(
 					$author$project$Tabber$tabber_name(tabber),
 					state)));
 	});
-var $author$project$Ui$KeyPress = F6(
-	function (key, shift, ctrl, alt, meta, repeat) {
-		return {alt: alt, ctrl: ctrl, key: key, meta: meta, repeat: repeat, shift: shift};
-	});
-var $author$project$Ui$decode_keypress = A2(
-	$elm_community$json_extra$Json$Decode$Extra$andMap,
-	A2($elm$json$Json$Decode$field, 'repeat', $elm$json$Json$Decode$bool),
-	A2(
-		$elm_community$json_extra$Json$Decode$Extra$andMap,
-		A2($elm$json$Json$Decode$field, 'metaKey', $elm$json$Json$Decode$bool),
-		A2(
-			$elm_community$json_extra$Json$Decode$Extra$andMap,
-			A2($elm$json$Json$Decode$field, 'altKey', $elm$json$Json$Decode$bool),
-			A2(
-				$elm_community$json_extra$Json$Decode$Extra$andMap,
-				A2($elm$json$Json$Decode$field, 'ctrlKey', $elm$json$Json$Decode$bool),
-				A2(
-					$elm_community$json_extra$Json$Decode$Extra$andMap,
-					A2($elm$json$Json$Decode$field, 'shiftKey', $elm$json$Json$Decode$bool),
-					A2(
-						$elm_community$json_extra$Json$Decode$Extra$andMap,
-						A2($elm$json$Json$Decode$field, 'key', $elm$json$Json$Decode$string),
-						$elm$json$Json$Decode$succeed($author$project$Ui$KeyPress)))))));
-var $author$project$Aria$role = $elm$html$Html$Attributes$attribute('role');
-var $author$project$Aria$selected = A2(
-	$elm$core$Basics$composeL,
-	$elm$html$Html$Attributes$attribute('aria-selected'),
-	$author$project$Aria$bool_str);
-var $author$project$Tabber$tab_id = F2(
-	function (tabber, tab) {
-		return $author$project$Tabber$tabber_name(tabber) + ('-tab-' + tab.id);
+var $author$project$Tabber$tab_is_selected = F3(
+	function (tab, tabber, state) {
+		var selected_id = A2(
+			$elm$core$Maybe$map,
+			function ($) {
+				return $.id;
+			},
+			A2($author$project$Tabber$current_tab, state, tabber));
+		return _Utils_eq(
+			$elm$core$Maybe$Just(tab.id),
+			selected_id);
 	});
 var $elm$html$Html$Attributes$tabindex = function (n) {
 	return A2(
@@ -11579,12 +12404,6 @@ var $author$project$Tabber$tabpanel_id = F2(
 	});
 var $author$project$Tabber$tab_button = F6(
 	function (ui, wrap_msg, state, tabber, tab, index) {
-		var selected_id = A2(
-			$elm$core$Maybe$map,
-			function ($) {
-				return $.id;
-			},
-			A2($author$project$Tabber$current_tab, state, tabber));
 		var nth_tab = function (i) {
 			return A2(
 				$elm_community$list_extra$List$Extra$getAt,
@@ -11621,21 +12440,10 @@ var $author$project$Tabber$tab_button = F6(
 						},
 						nth_tab(i))));
 		};
-		var move_tab = function (direction) {
-			return $elm$json$Json$Decode$succeed(
-				A3(
-					$author$project$Tabber$MoveTab,
-					$author$project$Tabber$tabber_name(tabber),
-					index,
-					direction));
-		};
-		var is_selected = _Utils_eq(
-			$elm$core$Maybe$Just(tab.id),
-			selected_id);
+		var is_selected = A3($author$project$Tabber$tab_is_selected, tab, tabber, state);
 		var handle_keypress = A2(
 			$elm$json$Json$Decode$andThen,
 			function (press) {
-				var fn = press.shift ? move_tab : switch_to_tab;
 				var direction_map = $elm$core$Dict$fromList(
 					_List_fromArray(
 						[
@@ -11653,9 +12461,14 @@ var $author$project$Tabber$tab_button = F6(
 						$elm$core$Maybe$map,
 						$elm$json$Json$Decode$succeed,
 						A2($elm$core$Dict$get, press.key, direction_map)));
-				return A2($elm$json$Json$Decode$andThen, fn, direction);
+				return A2($elm$json$Json$Decode$andThen, switch_to_tab, direction);
 			},
-			$author$project$Ui$decode_keypress);
+			A2(
+				$elm$json$Json$Decode$andThen,
+				function (press) {
+					return press.shift ? $elm$json$Json$Decode$fail('nope') : $elm$json$Json$Decode$succeed(press);
+				},
+				$author$project$Ui$decode_keypress));
 		return A2(
 			$elm$html$Html$button,
 			_List_fromArray(
@@ -11987,9 +12800,6 @@ var $author$project$QuestionEditor$variable_path_to_id = function (_v0) {
 	var v = _v0.b;
 	return $author$project$Util$fi(g) + ('-' + $author$project$Util$fi(v));
 };
-var $author$project$QuestionEditor$variable_tab_id = function (path) {
-	return 'variable-' + $author$project$QuestionEditor$variable_path_to_id(path);
-};
 var $elm$core$Result$andThen = F2(
 	function (callback, result) {
 		if (result.$ === 'Ok') {
@@ -12020,8 +12830,9 @@ var $author$project$QuestionEditor$variable_type = A2(
 			$elm$core$Result$toMaybe)));
 var $author$project$Tabber$view_tablist = F5(
 	function (ui, wrap_msg, state, tabber, tabber_attrs) {
-		return A2(
-			$elm$html$Html$menu,
+		return A3(
+			$elm$html$Html$Keyed$node,
+			'menu',
 			_Utils_ap(
 				_List_fromArray(
 					[
@@ -12059,13 +12870,15 @@ var $author$project$Tabber$view_tablist = F5(
 								return _List_Nil;
 							}
 						}();
-						return A2(
-							$elm$html$Html$li,
-							extra_attributes,
+						return _Utils_Tuple2(
+							tab.id,
 							A2(
-								$elm$core$List$cons,
-								tb(index),
-								extra_contents));
+								$elm$html$Html$li,
+								extra_attributes,
+								A2(
+									$elm$core$List$cons,
+									tb(index),
+									extra_contents)));
 					}),
 				$author$project$Tabber$tabber_tabs(tabber)));
 	});
@@ -12109,6 +12922,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 	var ui = model.ui;
 	var view_tablist = A3($author$project$Tabber$view_tablist, ui, $author$project$QuestionEditor$UpdateTab, model.tab_state);
 	var view_tabpanel = A2($author$project$Tabber$view_tabpanel, ui, model.tab_state);
+	var rvmodel = $author$project$QuestionEditor$reorder_variables_model(model);
 	var question = model.history.current;
 	var rulesets_tab = function () {
 		var set_rulesets = function (list) {
@@ -12138,7 +12952,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 					[$elm$json$Json$Encode$null])));
 		return {
 			attributes: _List_Nil,
-			contents: function (_v86) {
+			contents: function (_v87) {
 				return $elm$core$List$concat(
 					_List_fromArray(
 						[
@@ -12288,8 +13102,8 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 		};
 	}();
 	var top_parts = function () {
-		var _v85 = question.parts;
-		var parts = _v85.a;
+		var _v86 = question.parts;
+		var parts = _v86.a;
 		return A2(
 			$elm$core$List$indexedMap,
 			F2(
@@ -12363,7 +13177,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 			$author$project$QuestionEditor$content_property);
 		return {
 			attributes: _List_Nil,
-			contents: function (_v84) {
+			contents: function (_v85) {
 				return _List_fromArray(
 					[
 						A2($elm$html$Html$fieldset, _List_Nil, statement_field.view)
@@ -12392,7 +13206,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 			qfield('tags'));
 		return {
 			attributes: _List_Nil,
-			contents: function (_v83) {
+			contents: function (_v84) {
 				return _List_fromArray(
 					[
 						A2(
@@ -12556,7 +13370,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 			$author$project$QuestionEditor$code_property);
 		return {
 			attributes: _List_Nil,
-			contents: function (_v82) {
+			contents: function (_v83) {
 				return _List_fromArray(
 					[
 						ui.help_block(
@@ -12625,9 +13439,9 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 					if (!queue.b) {
 						return seen;
 					} else {
-						var _v80 = queue.a;
-						var ppath = _v80.a;
-						var pp = _v80.b;
+						var _v81 = queue.a;
+						var ppath = _v81.a;
+						var pp = _v81.b;
 						var rest = queue.b;
 						if (A2($elm$core$List$member, ppath, seen)) {
 							var $temp$seen = seen,
@@ -12810,9 +13624,9 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 								_Utils_ap(
 									A2(
 										$elm$core$List$map,
-										function (_v78) {
-											var t = _v78.a;
-											var l = _v78.b;
+										function (_v79) {
+											var t = _v79.a;
+											var l = _v79.b;
 											return _Utils_Tuple2(
 												$elm$core$Maybe$Just(t),
 												l);
@@ -12852,7 +13666,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 							[$elm$json$Json$Encode$null])));
 				var fview = {
 					attributes: _List_Nil,
-					contents: function (_v77) {
+					contents: function (_v78) {
 						return _List_fromArray(
 							[
 								A2(
@@ -13087,17 +13901,17 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 				view_item: view_extension
 			},
 			ui);
-		var _v74 = A2(
+		var _v75 = A2(
 			$elm$core$List$partition,
 			function (e) {
 				return A2($elm$core$List$member, e, shown_extensions);
 			},
 			model.extensions);
-		var searched_extensions = _v74.a;
-		var other_extensions = _v74.b;
+		var searched_extensions = _v75.a;
+		var other_extensions = _v75.b;
 		return {
 			attributes: _List_Nil,
-			contents: function (_v75) {
+			contents: function (_v76) {
 				return $elm$core$List$concat(
 					_List_fromArray(
 						[
@@ -13343,7 +14157,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 					[$elm$json$Json$Encode$null])));
 		return {
 			attributes: _List_Nil,
-			contents: function (_v73) {
+			contents: function (_v74) {
 				return _List_fromArray(
 					[
 						A2(
@@ -14102,7 +14916,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 						templateTypes)));
 			var vview = {
 				attributes: _List_Nil,
-				contents: function (_v64) {
+				contents: function (_v65) {
 					return $elm$core$List$concat(
 						_List_fromArray(
 							[
@@ -14132,6 +14946,18 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 														[
 															ui.icon('remove'),
 															$elm$html$Html$text('Delete this variable')
+														]))
+												]),
+												_List_fromArray(
+												[
+													A2(
+													$elm$html$Html$p,
+													_List_Nil,
+													_List_fromArray(
+														[
+															$elm$html$Html$text(
+															$elm$core$Debug$toString(
+																A2($elm$core$Dict$get, 'variables', model.tab_state)))
 														]))
 												]),
 												variable_name_field.view,
@@ -14211,9 +15037,9 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 																		$elm$html$Html$Attributes$class('datatype')
 																	]),
 																function () {
-																	var _v66 = $author$project$QuestionEditor$variable_type(variable);
-																	if (_v66.$ === 'Just') {
-																		var type_ = _v66.a;
+																	var _v67 = $author$project$QuestionEditor$variable_type(variable);
+																	if (_v67.$ === 'Just') {
+																		var type_ = _v67.a;
 																		return _List_fromArray(
 																			[
 																				$elm$html$Html$text(type_)
@@ -14391,9 +15217,9 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 														]),
 													A2(
 														$elm$core$List$map,
-														function (_v71) {
-															var address = _v71.a;
-															var field_ref = _v71.b;
+														function (_v72) {
+															var address = _v72.a;
+															var field_ref = _v72.b;
 															return A2(
 																$elm$html$Html$li,
 																_List_Nil,
@@ -14416,35 +15242,32 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 			};
 			return {
 				icon: $elm$core$Maybe$Nothing,
-				id: $author$project$QuestionEditor$variable_tab_id(path),
+				id: $author$project$QuestionEditor$variable_tab_id(variable),
 				label: $author$project$Tabber$SimpleLabel(variable_label),
 				tabbers: _List_Nil,
 				view: vview
 			};
 		});
-	var grouped_variable_tabs = function () {
-		var groups_with_tabs = A2(
-			$elm$core$List$indexedMap,
-			F2(
-				function (gi, group) {
-					return _Utils_Tuple2(
-						group,
-						A2(
-							$elm$core$List$indexedMap,
-							F2(
-								function (vi, variable) {
-									return _Utils_Tuple2(
-										variable,
-										A2(
-											variable_tab,
-											_Utils_Tuple2(gi, vi),
-											variable));
-								}),
-							group.variables));
-				}),
-			question.variable_groups);
-		return $author$project$Util$nested_count(groups_with_tabs);
-	}();
+	var grouped_variable_tabs = A2(
+		$elm$core$List$indexedMap,
+		F2(
+			function (gi, group) {
+				return _Utils_Tuple2(
+					group,
+					A2(
+						$elm$core$List$indexedMap,
+						F2(
+							function (vi, variable) {
+								return _Utils_Tuple2(
+									variable,
+									A2(
+										variable_tab,
+										_Utils_Tuple2(gi, vi),
+										variable));
+							}),
+						group.variables));
+			}),
+		question.variable_groups);
 	var variables_tabber = $author$project$Tabber$Tabber(
 		{
 			allow_empty: true,
@@ -14452,7 +15275,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 			reorderable: true,
 			tabs: A2(
 				$elm$core$List$map,
-				A2($elm$core$Basics$composeR, $elm$core$Tuple$second, $elm$core$Tuple$second),
+				$elm$core$Tuple$second,
 				$elm$core$List$concat(
 					A2($elm$core$List$map, $elm$core$Tuple$second, grouped_variable_tabs)))
 		});
@@ -14489,123 +15312,150 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 								_List_fromArray(
 									[
 										A2(
-										$elm$core$List$indexedMap,
-										F2(
-											function (gi, _v59) {
-												var group = _v59.a;
-												var variable_tabs = _v59.b;
-												return A2(
-													$elm$html$Html$li,
-													_List_fromArray(
-														[
-															$elm$html$Html$Attributes$class('variable-group')
-														]),
-													_List_fromArray(
-														[
-															A2(
-															$elm$html$Html$header,
-															_List_Nil,
-															_List_fromArray(
-																[
-																	A2(
-																	$elm$html$Html$input,
-																	_List_fromArray(
-																		[
-																			$elm$html$Html$Attributes$value(group.name),
-																			$elm$html$Html$Events$onInput(
-																			A2(
-																				$elm$core$Basics$composeR,
-																				$author$project$QuestionEditor$SetVariableGroupName(gi),
-																				$author$project$QuestionEditor$UpdateQuestion)),
-																			$elm$html$Html$Attributes$disabled(group.locked_name),
-																			$elm$html$Html$Attributes$placeholder('Unnamed group')
-																		]),
-																	_List_Nil)
-																])),
-															A2(
-															$elm$html$Html$table,
-															_List_Nil,
-															_List_fromArray(
-																[
-																	A2(
-																	$elm$html$Html$thead,
-																	_List_Nil,
-																	_List_fromArray(
-																		[
-																			A2(
-																			$elm$html$Html$tr,
-																			_List_Nil,
-																			_List_fromArray(
-																				[
-																					A2(
-																					$elm$html$Html$th,
-																					_List_Nil,
-																					_List_fromArray(
-																						[
-																							$author$project$Ui$sr_only('Locked')
-																						])),
-																					A2(
-																					$elm$html$Html$th,
-																					_List_Nil,
-																					_List_fromArray(
-																						[
-																							$author$project$Ui$sr_only('Properties')
-																						])),
-																					A2(
-																					$elm$html$Html$th,
-																					_List_Nil,
-																					_List_fromArray(
-																						[
-																							$elm$html$Html$text('Name')
-																						])),
-																					A2(
-																					$elm$html$Html$th,
-																					_List_Nil,
-																					_List_fromArray(
-																						[
-																							$elm$html$Html$text('Type')
-																						])),
-																					A2(
-																					$elm$html$Html$th,
-																					_List_Nil,
-																					_List_fromArray(
-																						[
-																							$elm$html$Html$text('Generated Value')
-																						]))
-																				]))
-																		])),
-																	A2(
-																	$elm$html$Html$tbody,
-																	_List_Nil,
-																	A2(
-																		$elm$core$List$indexedMap,
-																		F2(
-																			function (vi, _v60) {
-																				var tab_index = _v60.a;
-																				var _v61 = _v60.b;
-																				var variable = _v61.a;
-																				var vtab = _v61.b;
-																				var vfield = function (k) {
-																					return A2($author$project$Settings$atField, k, variable.settings);
-																				};
-																				var transitively_locked = variables.transitively_locked(variable);
-																				var path = _Utils_Tuple2(gi, vi);
-																				var mtype = $author$project$QuestionEditor$variable_type(variable);
-																				var locked = variables.is_locked(variable);
-																				var cfield = function (k) {
-																					return A2($author$project$Settings$atField, k, variable.computed);
-																				};
-																				return A2(
+										$elm$core$List$map,
+										function (_v59) {
+											var _v60 = _v59.a;
+											var gi = _v60.a;
+											var group = _v60.b;
+											var variable_tabs = _v59.b;
+											return A2(
+												$elm$html$Html$li,
+												_List_fromArray(
+													[
+														$elm$html$Html$Attributes$class('variable-group')
+													]),
+												_List_fromArray(
+													[
+														A2(
+														$elm$html$Html$header,
+														_List_Nil,
+														_List_fromArray(
+															[
+																A2(
+																$elm$html$Html$input,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Attributes$value(group.name),
+																		$elm$html$Html$Events$onInput(
+																		A2(
+																			$elm$core$Basics$composeR,
+																			$author$project$QuestionEditor$SetVariableGroupName(gi),
+																			$author$project$QuestionEditor$UpdateQuestion)),
+																		$elm$html$Html$Attributes$disabled(group.locked_name),
+																		$elm$html$Html$Attributes$placeholder('Unnamed group')
+																	]),
+																_List_Nil)
+															])),
+														A2(
+														$elm$html$Html$table,
+														_List_fromArray(
+															[
+																$elm$html$Html$Attributes$id(
+																$author$project$QuestionEditor$variable_group_id(gi))
+															]),
+														_List_fromArray(
+															[
+																A2(
+																$elm$html$Html$thead,
+																_List_Nil,
+																_List_fromArray(
+																	[
+																		A2(
+																		$elm$html$Html$tr,
+																		_List_Nil,
+																		_List_fromArray(
+																			[
+																				A2(
+																				$elm$html$Html$th,
+																				_List_Nil,
+																				_List_fromArray(
+																					[
+																						$author$project$Ui$sr_only('Locked')
+																					])),
+																				A2(
+																				$elm$html$Html$th,
+																				_List_Nil,
+																				_List_fromArray(
+																					[
+																						$author$project$Ui$sr_only('Properties')
+																					])),
+																				A2(
+																				$elm$html$Html$th,
+																				_List_Nil,
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$text('Name')
+																					])),
+																				A2(
+																				$elm$html$Html$th,
+																				_List_Nil,
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$text('Type')
+																					])),
+																				A2(
+																				$elm$html$Html$th,
+																				_List_Nil,
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$text('Generated Value')
+																					]))
+																			]))
+																	])),
+																A3(
+																$elm$html$Html$Keyed$node,
+																'tbody',
+																_List_Nil,
+																A2(
+																	$elm$core$List$indexedMap,
+																	F2(
+																		function (vi, _v61) {
+																			var tab_index = _v61.a;
+																			var _v62 = _v61.b;
+																			var variable = _v62.a;
+																			var vtab = _v62.b;
+																			var vfield = function (k) {
+																				return A2($author$project$Settings$atField, k, variable.settings);
+																			};
+																			var transitively_locked = variables.transitively_locked(variable);
+																			var path = _Utils_Tuple2(gi, vi);
+																			var vtarget = $author$project$Reorder$DropItem(path);
+																			var mtype = $author$project$QuestionEditor$variable_type(variable);
+																			var locked = variables.is_locked(variable);
+																			var is_selected = A3($author$project$Tabber$tab_is_selected, vtab, variables_tabber, model.tab_state);
+																			var cfield = function (k) {
+																				return A2($author$project$Settings$atField, k, variable.computed);
+																			};
+																			return _Utils_Tuple2(
+																				$author$project$Util$fi(variable.id),
+																				A2(
 																					$elm$html$Html$tr,
-																					_List_fromArray(
-																						[
-																							$elm$html$Html$Events$onClick(
-																							$author$project$QuestionEditor$UpdateTab(
+																					$elm$core$List$concat(
+																						_List_fromArray(
+																							[
+																								_List_fromArray(
+																								[
+																									$elm$html$Html$Events$onClick(
+																									$author$project$QuestionEditor$UpdateTab(
+																										A2(
+																											$author$project$Tabber$SetTab,
+																											'variables',
+																											$author$project$QuestionEditor$variable_tab_id(variable)))),
+																									$elm$html$Html$Attributes$id(
+																									$author$project$QuestionEditor$variable_row_id(
+																										_Utils_Tuple2(gi, vi))),
+																									$elm$html$Html$Attributes$classList(
+																									A2($author$project$Reorder$drag_classes, rvmodel, vtarget))
+																								]),
 																								A2(
-																									$author$project$Tabber$SetTab,
-																									'variables',
-																									$author$project$QuestionEditor$variable_tab_id(path))))
-																						]),
+																								$elm$core$List$map,
+																								$elm$html$Html$Attributes$map($author$project$QuestionEditor$DragVariable),
+																								$author$project$Reorder$draggable_attributes(vtarget)),
+																								A2(
+																								$elm$core$List$map,
+																								$elm$html$Html$Attributes$map($author$project$QuestionEditor$DragVariable),
+																								$author$project$Reorder$drop_attributes(vtarget))
+																							])),
 																					_List_fromArray(
 																						[
 																							A2(
@@ -14624,7 +15474,9 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 																											$elm$html$Html$Events$onClick(
 																											$author$project$QuestionEditor$UpdateQuestion(
 																												A2($author$project$QuestionEditor$LockVariable, path, !locked))),
-																											$author$project$Aria$pressed(locked)
+																											$author$project$Aria$pressed(locked),
+																											$elm$html$Html$Attributes$tabindex(
+																											is_selected ? 0 : (-1))
 																										]),
 																									_List_fromArray(
 																										[
@@ -14675,17 +15527,17 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 																									$elm$html$Html$Attributes$class('value')
 																								]),
 																							function () {
-																								var _v63 = variable.value;
-																								if (_v63.$ === 'Just') {
-																									if (_v63.a.$ === 'Ok') {
-																										var value = _v63.a.a;
+																								var _v64 = variable.value;
+																								if (_v64.$ === 'Just') {
+																									if (_v64.a.$ === 'Ok') {
+																										var value = _v64.a.a;
 																										return _List_fromArray(
 																											[
 																												$author$project$Ui$jme_value(
 																												{abbreviate: true, value: value})
 																											]);
 																									} else {
-																										var err = _v63.a.a;
+																										var err = _v64.a.a;
 																										return _List_fromArray(
 																											[
 																												A2(
@@ -14708,28 +15560,28 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 																									return _List_Nil;
 																								}
 																							}())
-																						]));
-																			}),
-																		variable_tabs))
-																])),
-															A3(
-															ui.button,
-															'',
-															_List_fromArray(
-																[
-																	$elm$html$Html$Events$onClick(
-																	$author$project$QuestionEditor$UpdateQuestion(
-																		$author$project$QuestionEditor$AddVariable(gi)))
-																]),
-															_List_fromArray(
-																[
-																	ui.icon('add'),
-																	$elm$html$Html$text(
-																	_Utils_eq(group.variables, _List_Nil) ? 'Add a variable' : 'Add another variable')
-																]))
-														]));
-											}),
-										grouped_variable_tabs)
+																						])));
+																		}),
+																	variable_tabs))
+															])),
+														A3(
+														ui.button,
+														'',
+														_List_fromArray(
+															[
+																$elm$html$Html$Events$onClick(
+																$author$project$QuestionEditor$UpdateQuestion(
+																	$author$project$QuestionEditor$AddVariable(gi)))
+															]),
+														_List_fromArray(
+															[
+																ui.icon('add'),
+																$elm$html$Html$text(
+																_Utils_eq(group.variables, _List_Nil) ? 'Add a variable' : 'Add another variable')
+															]))
+													]));
+										},
+										$author$project$Reorder$index_collection(grouped_variable_tabs))
 									]))),
 							A3(
 							ui.button,
@@ -20007,21 +20859,6 @@ var $elm$core$Dict$map = F2(
 				A2($elm$core$Dict$map, func, right));
 		}
 	});
-var $elm$core$Maybe$map2 = F3(
-	function (func, ma, mb) {
-		if (ma.$ === 'Nothing') {
-			return $elm$core$Maybe$Nothing;
-		} else {
-			var a = ma.a;
-			if (mb.$ === 'Nothing') {
-				return $elm$core$Maybe$Nothing;
-			} else {
-				var b = mb.a;
-				return $elm$core$Maybe$Just(
-					A2(func, a, b));
-			}
-		}
-	});
 var $author$project$Settings$merge = F2(
 	function (more, s) {
 		var value = A2(
@@ -20044,7 +20881,7 @@ var $author$project$Settings$merge = F2(
 var $author$project$QuestionEditor$nochange = function (model) {
 	return _Utils_Tuple2(
 		model,
-		_Utils_Tuple2($author$project$QuestionEditor$NoChange, $elm$core$Platform$Cmd$none));
+		_Utils_Tuple2($author$project$History$NoChange, $elm$core$Platform$Cmd$none));
 };
 var $author$project$QuestionEditor$part_siblings = F3(
 	function (kind, path, c) {
@@ -20133,7 +20970,7 @@ var $author$project$QuestionEditor$update_marking_algorithm = F3(
 						_Utils_update(
 							marking_algorithm,
 							{notes: nnotes}),
-						_Utils_Tuple2($author$project$QuestionEditor$SmallChange, $elm$core$Platform$Cmd$none));
+						_Utils_Tuple2($author$project$History$SmallChange, $elm$core$Platform$Cmd$none));
 				case 'AddMarkingAlgorithmNote':
 					var set_tab_cmd = A2(
 						$author$project$QuestionEditor$set_tab,
@@ -20149,7 +20986,7 @@ var $author$project$QuestionEditor$update_marking_algorithm = F3(
 									_List_fromArray(
 										[$author$project$QuestionEditor$blank_note]))
 							}),
-						_Utils_Tuple2($author$project$QuestionEditor$SmallChange, set_tab_cmd));
+						_Utils_Tuple2($author$project$History$SmallChange, set_tab_cmd));
 				default:
 					var i = msg.a;
 					return _Utils_Tuple2(
@@ -20158,7 +20995,7 @@ var $author$project$QuestionEditor$update_marking_algorithm = F3(
 							{
 								notes: A2($elm_community$list_extra$List$Extra$removeAt, i, marking_algorithm.notes)
 							}),
-						_Utils_Tuple2($author$project$QuestionEditor$BigChange, $elm$core$Platform$Cmd$none));
+						_Utils_Tuple2($author$project$History$BigChange, $elm$core$Platform$Cmd$none));
 			}
 		}();
 		var nalgo = _v0.a;
@@ -20197,7 +21034,7 @@ var $author$project$QuestionEditor$update_setting = F5(
 						a,
 						{settings: nsettings}),
 					_Utils_Tuple2(
-						$author$project$QuestionEditor$SmallChange,
+						$author$project$History$SmallChange,
 						$elm$core$Platform$Cmd$batch(cmds)));
 			case 'ComputedSetting':
 				return $author$project$QuestionEditor$nochange(
@@ -20281,7 +21118,7 @@ var $author$project$QuestionEditor$update_part = F4(
 								])));
 					return _Utils_Tuple2(
 						part,
-						_Utils_Tuple2($author$project$QuestionEditor$NoChange, cmd));
+						_Utils_Tuple2($author$project$History$NoChange, cmd));
 				}
 		}
 	});
@@ -20380,7 +21217,7 @@ var $author$project$QuestionEditor$update_variable = F3(
 				return _Utils_Tuple2(
 					nvariable,
 					_Utils_Tuple2(
-						$author$project$QuestionEditor$SmallChange,
+						$author$project$History$SmallChange,
 						$elm$core$Platform$Cmd$batch(cmds)));
 			case 'ChangeVariableTemplateSetting':
 				var _v3 = msg.a;
@@ -20420,7 +21257,7 @@ var $author$project$QuestionEditor$update_variable = F3(
 					_Utils_update(
 						variable,
 						{computed: ncomputed}),
-					_Utils_Tuple2($author$project$QuestionEditor$SmallChange, cmd));
+					_Utils_Tuple2($author$project$History$SmallChange, cmd));
 			case 'ChangeVariableComputed':
 				var command = msg.a;
 				var value = msg.b;
@@ -20747,7 +21584,7 @@ var $author$project$QuestionEditor$update_question = F3(
 											_Utils_update(
 												question,
 												{scope: scope, variable_groups: nvariable_groups}),
-											_Utils_Tuple2($author$project$QuestionEditor$NoChange, $author$project$QuestionEditor$question_changed));
+											_Utils_Tuple2($author$project$History$NoChange, $author$project$QuestionEditor$question_changed));
 									case 'generateQuestion':
 										var instance = $elm$core$Result$toMaybe(
 											A2(
@@ -20910,7 +21747,7 @@ var $author$project$QuestionEditor$update_question = F3(
 								parts: A4($author$project$QuestionEditor$add_part_at, parent_path, kind, part, question.parts)
 							}),
 						_Utils_Tuple2(
-							$author$project$QuestionEditor$BigChange,
+							$author$project$History$BigChange,
 							A2($author$project$QuestionEditor$set_tab, 'parts', tab_id)));
 				case 'UpdatePart':
 					var path = msg.a;
@@ -20935,7 +21772,7 @@ var $author$project$QuestionEditor$update_question = F3(
 							{
 								parts: A2($author$project$QuestionEditor$delete_part_at, path, question.parts)
 							}),
-						$author$project$QuestionEditor$nocmd($author$project$QuestionEditor$BigChange));
+						$author$project$QuestionEditor$nocmd($author$project$History$BigChange));
 				case 'AddVariableGroup':
 					return _Utils_Tuple2(
 						_Utils_update(
@@ -20946,7 +21783,14 @@ var $author$project$QuestionEditor$update_question = F3(
 									{locked_name: false, name: '', variables: _List_Nil},
 									question.variable_groups)
 							}),
-						$author$project$QuestionEditor$nocmd($author$project$QuestionEditor$BigChange));
+						$author$project$QuestionEditor$nocmd($author$project$History$BigChange));
+				case 'SetVariableGroups':
+					var groups = msg.a;
+					return _Utils_Tuple2(
+						_Utils_update(
+							question,
+							{variable_groups: groups}),
+						$author$project$QuestionEditor$nocmd($author$project$History$SmallChange));
 				case 'SetVariableGroupName':
 					var gi = msg.a;
 					var name = msg.b;
@@ -20963,7 +21807,7 @@ var $author$project$QuestionEditor$update_question = F3(
 						_Utils_update(
 							question,
 							{variable_groups: ngroups}),
-						$author$project$QuestionEditor$nocmd($author$project$QuestionEditor$SmallChange));
+						$author$project$QuestionEditor$nocmd($author$project$History$SmallChange));
 				case 'AddVariable':
 					var gi = msg.a;
 					var vi = A2(
@@ -20978,8 +21822,10 @@ var $author$project$QuestionEditor$update_question = F3(
 								},
 								$elm$core$List$length),
 							A2($elm_community$list_extra$List$Extra$getAt, gi, question.variable_groups)));
-					var tab_id = $author$project$QuestionEditor$variable_tab_id(
-						_Utils_Tuple2(gi, vi));
+					var variable = _Utils_update(
+						$author$project$QuestionEditor$blank_variable,
+						{id: model.id_acc});
+					var tab_id = $author$project$QuestionEditor$variable_tab_id(variable);
 					var ngroups = A3(
 						$elm_community$list_extra$List$Extra$updateAt,
 						gi,
@@ -20990,7 +21836,7 @@ var $author$project$QuestionEditor$update_question = F3(
 									variables: _Utils_ap(
 										g.variables,
 										_List_fromArray(
-											[$author$project$QuestionEditor$blank_variable]))
+											[variable]))
 								});
 						},
 						question.variable_groups);
@@ -20999,7 +21845,7 @@ var $author$project$QuestionEditor$update_question = F3(
 							question,
 							{variable_groups: ngroups}),
 						_Utils_Tuple2(
-							$author$project$QuestionEditor$BigChange,
+							$author$project$History$BigChange,
 							$elm$core$Platform$Cmd$batch(
 								_List_fromArray(
 									[
@@ -21014,7 +21860,7 @@ var $author$project$QuestionEditor$update_question = F3(
 							{
 								variable_groups: A2($author$project$QuestionEditor$delete_variable_at, path, question.variable_groups)
 							}),
-						_Utils_Tuple2($author$project$QuestionEditor$BigChange, $author$project$QuestionEditor$variables_changed));
+						_Utils_Tuple2($author$project$History$BigChange, $author$project$QuestionEditor$variables_changed));
 				case 'UpdateVariable':
 					var path = msg.a;
 					var vmsg = msg.b;
@@ -21119,7 +21965,7 @@ var $author$project$QuestionEditor$update_question = F3(
 						});
 					return _Utils_Tuple2(
 						question,
-						_Utils_Tuple2($author$project$QuestionEditor$NoChange, cmd));
+						_Utils_Tuple2($author$project$History$NoChange, cmd));
 				case 'FindVariableReferences':
 					var _v17 = question.scope;
 					if (_v17.$ === 'Nothing') {
@@ -21141,7 +21987,7 @@ var $author$project$QuestionEditor$update_question = F3(
 							});
 						return _Utils_Tuple2(
 							question,
-							_Utils_Tuple2($author$project$QuestionEditor$NoChange, cmd));
+							_Utils_Tuple2($author$project$History$NoChange, cmd));
 					}
 				case 'GenerateQuestion':
 					var _v18 = question.scope;
@@ -21164,46 +22010,40 @@ var $author$project$QuestionEditor$update_question = F3(
 							});
 						return _Utils_Tuple2(
 							question,
-							_Utils_Tuple2($author$project$QuestionEditor$NoChange, cmd));
+							_Utils_Tuple2($author$project$History$NoChange, cmd));
 					}
 				case 'ShowVariable':
 					var names = msg.a;
 					var all_variables = $elm$core$Dict$fromList(
-						$elm$core$List$concat(
-							A2(
-								$elm$core$List$indexedMap,
-								F2(
-									function (gi, g) {
-										return $elm$core$List$concat(
-											A2(
-												$elm$core$List$indexedMap,
-												function (vi) {
-													return A2(
-														$elm$core$Basics$composeR,
-														$author$project$QuestionEditor$variable_names,
-														$elm$core$List$map(
-															function (n) {
-																return _Utils_Tuple2(
-																	n,
-																	_Utils_Tuple2(gi, vi));
-															}));
-												},
-												g.variables));
-									}),
-								question.variable_groups)));
-					var mpath = $elm$core$List$head(
+						A2(
+							$elm$core$List$concatMap,
+							function (g) {
+								return A2(
+									$elm$core$List$concatMap,
+									function (v) {
+										return A2(
+											$elm$core$List$map,
+											function (n) {
+												return _Utils_Tuple2(n, v);
+											},
+											$author$project$QuestionEditor$variable_names(v));
+									},
+									g.variables);
+							},
+							question.variable_groups));
+					var mvariable = $elm$core$List$head(
 						A2(
 							$elm$core$List$filterMap,
 							function (name) {
 								return A2($elm$core$Dict$get, name, all_variables);
 							},
 							names));
-					if (mpath.$ === 'Just') {
-						var path = mpath.a;
+					if (mvariable.$ === 'Just') {
+						var variable = mvariable.a;
 						return _Utils_Tuple2(
 							question,
 							_Utils_Tuple2(
-								$author$project$QuestionEditor$NoChange,
+								$author$project$History$NoChange,
 								$elm$core$Platform$Cmd$batch(
 									_List_fromArray(
 										[
@@ -21211,7 +22051,7 @@ var $author$project$QuestionEditor$update_question = F3(
 											A2(
 											$author$project$QuestionEditor$set_tab,
 											'variables',
-											$author$project$QuestionEditor$variable_tab_id(path))
+											$author$project$QuestionEditor$variable_tab_id(variable))
 										]))));
 					} else {
 						return $author$project$QuestionEditor$nochange(question);
@@ -21222,7 +22062,7 @@ var $author$project$QuestionEditor$update_question = F3(
 					return _Utils_Tuple2(
 						question,
 						_Utils_Tuple2(
-							$author$project$QuestionEditor$NoChange,
+							$author$project$History$NoChange,
 							A2($author$project$QuestionEditor$set_tab, 'parts', tab_id)));
 				case 'AddFunction':
 					var functions = $author$project$Settings$getters.list(
@@ -21246,7 +22086,7 @@ var $author$project$QuestionEditor$update_question = F3(
 									question.settings)
 							}),
 						_Utils_Tuple2(
-							$author$project$QuestionEditor$BigChange,
+							$author$project$History$BigChange,
 							A2(
 								$author$project$QuestionEditor$set_tab,
 								'functions',
@@ -21257,7 +22097,7 @@ var $author$project$QuestionEditor$update_question = F3(
 					return _Utils_Tuple2(
 						question,
 						_Utils_Tuple2(
-							$author$project$QuestionEditor$NoChange,
+							$author$project$History$NoChange,
 							$elm$core$Platform$Cmd$batch(
 								A2(
 									$elm$core$List$map,
@@ -21322,15 +22162,17 @@ var $author$project$QuestionEditor$update_active = F2(
 							$author$project$QuestionEditor$question_changed
 						]));
 				var history = A2(change, nq, model.history);
-				return _Utils_Tuple2(
+				var nmodel = $author$project$QuestionEditor$set_id_acc(
 					_Utils_update(
 						model,
-						{history: history, saving: $author$project$QuestionEditor$Changed}),
+						{history: history, saving: $author$project$QuestionEditor$Changed}));
+				return _Utils_Tuple2(
+					nmodel,
 					$elm$core$Platform$Cmd$batch(
 						_List_fromArray(
 							[
 								cmd,
-								(!_Utils_eq(mchange, $author$project$QuestionEditor$NoChange)) ? changed_cmd : $elm$core$Platform$Cmd$none
+								(!_Utils_eq(mchange, $author$project$History$NoChange)) ? changed_cmd : $elm$core$Platform$Cmd$none
 							])));
 			case 'GenerateVariableDebouncer':
 				var dmsg = msg.a;
@@ -21339,29 +22181,15 @@ var $author$project$QuestionEditor$update_active = F2(
 				var dmsg = msg.a;
 				return A4($Gizra$elm_debouncer$Debouncer$Messages$update, $author$project$QuestionEditor$update_active, $author$project$QuestionEditor$find_variable_references_debouncer_config, dmsg, model);
 			case 'UpdateTab':
-				if (msg.a.$ === 'MoveTab') {
-					var _v4 = msg.a;
-					var tabber_id = _v4.a;
-					var i = _v4.b;
-					var direction = _v4.c;
-					var _v5 = A2($elm$core$Debug$log, 'swap', tabber_id);
-					if (_v5 === 'variables') {
-						return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
-					} else {
-						return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
-					}
-				} else {
-					var tab_msg = msg.a;
-					var q = A2($elm$core$Debug$log, 'tab', tab_msg);
-					var _v6 = A2($author$project$Tabber$update, tab_msg, model.tab_state);
-					var state = _v6.a;
-					var tabcmd = _v6.b;
-					return _Utils_Tuple2(
-						_Utils_update(
-							model,
-							{tab_state: state}),
-						A2($elm$core$Platform$Cmd$map, $author$project$QuestionEditor$UpdateTab, tabcmd));
-				}
+				var tab_msg = msg.a;
+				var _v4 = A2($author$project$Tabber$update, tab_msg, model.tab_state);
+				var state = _v4.a;
+				var tabcmd = _v4.b;
+				return _Utils_Tuple2(
+					_Utils_update(
+						model,
+						{tab_state: state}),
+					A2($elm$core$Platform$Cmd$map, $author$project$QuestionEditor$UpdateTab, tabcmd));
 			case 'AnswerNumbas':
 				var res = msg.a;
 				return A2(
@@ -21376,9 +22204,9 @@ var $author$project$QuestionEditor$update_active = F2(
 							},
 							A2(
 								$elm$json$Json$Decode$andThen,
-								function (_v7) {
-									var command = _v7.a;
-									var value = _v7.b;
+								function (_v5) {
+									var command = _v5.a;
+									var value = _v5.b;
 									return A2(
 										$elm$json$Json$Decode$field,
 										'key',
@@ -21471,9 +22299,9 @@ var $author$project$QuestionEditor$update_active = F2(
 					A2($author$project$QuestionEditor$save_question, encoded_model, model)) : _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
 			case 'FinishedSaving':
 				var res = msg.a;
-				var _v8 = model.saving;
-				if (_v8.$ === 'Saving') {
-					var str = _v8.a;
+				var _v6 = model.saving;
+				if (_v6.$ === 'Saving') {
+					var str = _v6.a;
 					return $author$project$QuestionEditor$nocmd(
 						_Utils_update(
 							model,
@@ -21524,6 +22352,47 @@ var $author$project$QuestionEditor$update_active = F2(
 						{
 							field_search: A2($author$project$FilterList$update, model.field_search, s)
 						}));
+			case 'DragVariable':
+				var dmsg = msg.a;
+				var question = model.history.current;
+				var _v7 = A2(
+					$author$project$Reorder$update,
+					dmsg,
+					$author$project$QuestionEditor$reorder_variables_model(model));
+				var _v8 = _v7.a;
+				var nstate = _v8.a;
+				var ncollection = _v8.b;
+				var dcmd = _v7.b;
+				var nngroups = A2(
+					$elm$core$List$map,
+					function (_v10) {
+						var g = _v10.a;
+						var v = _v10.b;
+						return _Utils_update(
+							g,
+							{variables: v});
+					},
+					ncollection);
+				var nquestion = _Utils_update(
+					question,
+					{variable_groups: nngroups});
+				var _v9 = A2(
+					$author$project$QuestionEditor$update_active,
+					$author$project$QuestionEditor$UpdateQuestion(
+						$author$project$QuestionEditor$SetVariableGroups(nngroups)),
+					_Utils_update(
+						model,
+						{drag_variable_state: nstate}));
+				var nmodel = _v9.a;
+				var qcmd = _v9.b;
+				return _Utils_Tuple2(
+					nmodel,
+					$elm$core$Platform$Cmd$batch(
+						_List_fromArray(
+							[
+								qcmd,
+								A2($elm$core$Platform$Cmd$map, $author$project$QuestionEditor$DragVariable, dcmd)
+							])));
 			default:
 				return $author$project$QuestionEditor$nocmd(model);
 		}

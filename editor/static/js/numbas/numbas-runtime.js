@@ -29602,7 +29602,8 @@ Numbas.signals.on('localisation initialised', () => {
                         warnings.push(R('answer.number.fractions not allowed'));
                     } else {
                         valid = false;
-                        warnings.push(R('answer.number.not a number'));
+                        const scientificOnly = !this.allowFractions() && this.allowedNotationStyles().length == 1 && this.allowedNotationStyles()[0] == 'scientific';
+                        warnings.push(R(scientificOnly ? 'answer.number.not scientific' : 'answer.number.not a number'));
                     }
                 }
                 return {valid, value, warnings};
@@ -33994,6 +33995,7 @@ Numbas.queueScript('part-display', ['display-util', 'display-base', 'util', 'jme
          */
         end: function() {
             this.restoreAnswer(this.part.studentAnswer);
+            this.part.setDirty(false);
         }
     };
 });
@@ -34576,6 +34578,9 @@ Numbas.queueScript('question-display', ['display-util', 'display-base', 'jme-var
             this.locked(true);
             q.allParts().forEach(function(part) {
                 part.display.end();
+            });
+            q.allParts().forEach(function(part) {
+                part.setDirty(false);
             });
             Numbas.display.typeset(this.html);
         }
@@ -35598,12 +35603,15 @@ Numbas.queueScript('display/parts/gapfill',['display-base','part-display','util'
         {
         },
         init: function() {
-            for(var i=0;i<this.part.gaps.length; i++)
+            for(var i=0;i<this.part.gaps.length; i++) {
                 this.part.gaps[i].display.init();
+            }
         },
         end: function() {
-            for(var i=0;i<this.part.gaps.length; i++)
+            for(var i=0;i<this.part.gaps.length; i++) {
                 this.part.gaps[i].display.end();
+            }
+            this.part.setDirty(false);
         }
     };
     display.GapFillPartDisplay = extend(display.PartDisplay,display.GapFillPartDisplay,true);

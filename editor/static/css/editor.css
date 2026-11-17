@@ -188,4 +188,21 @@ jme-preview {
     padding-left: var(--spacing);
 }
 
+.drop-target {
+    border-top: thin solid transparent;
+    border-bottom: thin solid transparent;
+
+    &.dragover {
+        background: #eee;
+    }
+
+    &.dropping-before {
+        border-top-color: CanvasText;
+    }
+
+    &.dropping-after {
+        border-bottom-color: CanvasText;
+    }
+}
+
 }

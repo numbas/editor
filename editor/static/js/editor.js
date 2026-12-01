@@ -824,7 +824,6 @@ $(document).ready(function() {
 
                     const response = await request;
                     this.last_response(response);
-                    const t = await response.text();
                     if(!response.ok) {
                         throw(new Error(response.statusText));
                     }

@@ -1248,7 +1248,9 @@ $(document).ready(function() {
     }
 
 
-    Numbas.queueScript('start-editor',['jme-display','jme-variables','jme','editor-extras','diagnostic_scripts','diagnostic'],function() {
+    Numbas.queueScript('knockout',[], function() {});
+
+    Numbas.queueScript('start-editor',['jme-display','jme-variables','jme','editor-extras','diagnostic_scripts','diagnostic', 'knockout-handlers'],function() {
         try {
             viewModel = new Exam(item_json.itemJSON);
             ko.options.deferUpdates = true;

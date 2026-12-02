@@ -29,6 +29,11 @@ dependencies = [
 rest-api = [
     "djangorestframework>=3.18.3",
 ]
+docs = [
+    "docutils>=0.23.1",
+    "sphinx>=9.2.0",
+    "sphinx-book-theme>=1.4.0",
+]
 
 [tool.uv.sources]
 django-html-sanitizer = { git = "https://github.com/christianp/django-html_sanitizer.git", rev = "django4compat" }

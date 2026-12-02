@@ -132,6 +132,7 @@ $(document).ready(function() {
         this.autoSubmit = ko.observable(true);
         this.allowAttemptDownload = ko.observable(false);
         this.downloadEncryptionKey = ko.observable('');
+        this.showThemeLinks = ko.observable(true);
 
         this.onleave = ko.observable(null);
 
@@ -479,6 +480,7 @@ $(document).ready(function() {
                     autoSubmit: this.autoSubmit(),
                     allowAttemptDownload: this.allowAttemptDownload(),
                     downloadEncryptionKey: this.downloadEncryptionKey(),
+                    showThemeLinks: this.showThemeLinks(),
 
                     // deprecated setting included for compatibility with old versions of the LTI provider, to show roughly equivalent settings in the dashboard even though they don't know about the new settings
                     showresultspage: this.enterreviewmodeimmediately() ? 'oncompletion' : this.showactualmarkwhen() == 'never' ? 'never' : 'review',

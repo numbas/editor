@@ -182,6 +182,13 @@ Before the exam starts
         This text is shown to the student on the front page, before the exam starts. 
         You could use it to outline the rules of the exam, or just summarise the subjects covered.
 
+    Show links in the user interface?
+        The Numbas user interface can include several links, including a link to the Numbas website in the footer, and a link to the accessibility statement.
+        If your exam will be taken under a locked-down environment, you might want to avoid having links that students could use to get to disallowed content.
+
+        If this option is unticked, then no links will be shown in the user interface.
+        This does not affect links in exam content, such as the exam introduction, question statements, or part prompts.
+
 During the exam
 ---------------
 

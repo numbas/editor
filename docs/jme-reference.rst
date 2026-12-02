@@ -899,18 +899,25 @@ Number operations
         * ``isint(4.0)`` → ``true``
 
 .. jme:function:: iszero(n)
-    :keywords: integer, test, zero
+    :keywords: integer, test, zero, vector, matrix
 
-    Returns ``true`` when ``n`` is exactly 0.
+    Returns ``true`` when ``n`` is exactly the number 0, or a vector or matrix with all entries zero.
 
     **Definitions**:
         * :data:`decimal` → :data:`boolean`
+        * :data:`vector` → :data:`boolean`
+        * :data:`matrix` → :data:`boolean`
 
     **Examples**:
         * ``iszero(0)`` → ``true``
         * ``iszero(1)`` → ``false``
+        * ``iszero(1/3 - 1/6 - 1/6)`` → ``true``
         * ``iszero(dec(0))`` → ``true``
         * ``iszero(sin(pi/2)-1)`` → ``true``
+        * ``iszero(vector(0,0,0))`` → ``true``
+        * ``iszero(vector(0,1,0))`` → ``false``
+        * ``iszero(matrix([0,0],[0,0]))`` → ``true``
+        * ``iszero(id(2))`` → ``false``
 
 .. jme:function:: sqrt(x)
               sqr(x)
@@ -2116,17 +2123,6 @@ Vector and matrix arithmetic
 
     **Example**:
         * ``angle(vector(1,0),vector(0,1))`` → ``1.5707963268``
-
-.. jme:function:: is_zero(x)
-    :keywords: test, zero, vector
-
-    Returns ``true`` if every component of the vector ``x`` is zero.
-
-    **Definitions**:
-        * :data:`vector` → :data:`boolean`
-
-    **Example**:
-        * ``is_zero(vector(0,0,0))`` → ``true``
 
 .. jme:function:: is_scalar_multiple(u,v,[rel_tol],[abs_tol])
     :keywords: test, scalar, multiple, vector

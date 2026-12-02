@@ -547,11 +547,13 @@ var jme_function_hints =
     },
     {
         "name": "iszero",
-        "description": "Returns <code>true</code> when <code>n</code> is exactly 0.",
+        "description": "Returns <code>true</code> when <code>n</code> is exactly the number 0, or a vector or matrix with all entries zero.",
         "keywords": [
             "integer",
             "test",
-            "zero"
+            "zero",
+            "vector",
+            "matrix"
         ],
         "calling_patterns": [
             "iszero(n)"
@@ -1726,19 +1728,6 @@ var jme_function_hints =
         ],
         "calling_patterns": [
             "angle(a,b)"
-        ],
-        "doc": "jme-reference"
-    },
-    {
-        "name": "is_zero",
-        "description": "Returns <code>true</code> if every component of the vector <code>x</code> is zero.",
-        "keywords": [
-            "test",
-            "zero",
-            "vector"
-        ],
-        "calling_patterns": [
-            "is_zero(x)"
         ],
         "doc": "jme-reference"
     },

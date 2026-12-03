@@ -33,7 +33,12 @@
     {% endfor %}
 
     <div class="col-sm-offset-2 col-sm-10">
-        <button type="submit" class="btn btn-primary">Upload</button></p>
+        <div class="alert alert-info" role="status">
+            <strong>Organised import.</strong>
+            Exam uploads and all questions included in the exam will be placed in a new folder in the selected project, named after the exam.
+            If that folder name is already in use, a numbered suffix keeps existing content separate. Individual question files remain standalone questions.
+        </div>
+        <button type="submit" class="btn btn-primary">Upload</button>
     </div>
 </form>
 

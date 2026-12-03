@@ -21,7 +21,7 @@ from django.views import generic
 import reversion
 
 from editor.forms import ExamForm, NewExamForm, UploadExamForm
-from editor.models import NewExam, NewQuestion, EditorItem, Resource
+from editor.models import NewExam, NewQuestion, EditorItem, Resource, Folder, Project
 import editor.models
 from editor.models import Theme, Extension, Contributor
 from editor.views import request_is_ajax
@@ -92,6 +92,37 @@ class UploadView(editor.views.editoritem.CreateView):
     form_class = UploadExamForm
     template_name = 'exam/upload.html'
 
+    def create_import_folder(self, exam_name):
+        """Create a dedicated root folder for an imported exam and its questions.
+
+        Locking the project serializes concurrent imports into the same project,
+        so two uploads cannot both choose the same root folder name.
+        """
+        base_name = str(exam_name or 'Imported exam').strip() or 'Imported exam'
+        base_name = base_name[:200]
+
+        with transaction.atomic():
+            project = Project.objects.select_for_update().get(pk=self.project.pk)
+            suffix = 1
+
+            while True:
+                suffix_text = '' if suffix == 1 else f' ({suffix})'
+                folder_name = base_name[:200 - len(suffix_text)] + suffix_text
+                folder_exists = Folder.objects.filter(
+                    project=project,
+                    parent__isnull=True,
+                    name__iexact=folder_name,
+                ).exists()
+
+                if not folder_exists:
+                    return Folder.objects.create(
+                        name=folder_name,
+                        project=project,
+                        parent=None,
+                    )
+
+                suffix += 1
+
     def form_valid(self, form):
         exam_file = form.cleaned_data.get('file')
 
@@ -144,7 +175,13 @@ class UploadView(editor.views.editoritem.CreateView):
             qo = self.make_question(q)
             return HttpResponseRedirect(qo.get_absolute_url())
 
-        ei = self.ei = EditorItem(content=content, author=self.request.user, project=project)
+        self.import_folder = self.create_import_folder(self.exam_object.data.get('name'))
+        ei = self.ei = EditorItem(
+            content=content,
+            author=self.request.user,
+            project=project,
+            folder=self.import_folder,
+        )
         ei.locale = project.default_locale
 
         ei.save()
@@ -200,7 +237,8 @@ class UploadView(editor.views.editoritem.CreateView):
 
         qei = EditorItem(
             content=str(question_object),
-            author=self.request.user
+            author=self.request.user,
+            folder=getattr(self, 'import_folder', None),
         )
         qei.set_licence(self.project.default_licence)
         qei.project = self.project

@@ -70,16 +70,23 @@ body.editor {
             margin-inline: 0;
             width: 100%;
             flex-grow: 1;
-            
-            & tr:has([aria-selected=true]) {
+            border-collapse: separate;
+
+            --border-top-color: transparent;
+            --border-bottom-color: var(--faint-line-color);
+
+            & tr {
+                &:has([aria-selected=true]) {
                     background: var(--highlight-color);
+                }
             }
             
             & th {
                 text-align: center;
             }
             & td {
-                border-bottom: thin solid var(--faint-line-color);
+                border-top: thin solid var(--border-top-color);
+                border-bottom: thin solid var(--border-bottom-color);
                 padding-bottom: var(--half-space);
             }
             & :is(td,th) {
@@ -197,11 +204,11 @@ jme-preview {
     }
 
     &.dropping-before {
-        border-top-color: CanvasText;
+        --border-top-color: var(--medium-line-color);
     }
 
     &.dropping-after {
-        border-bottom-color: CanvasText;
+        --border-bottom-color: var(--medium-line-color);
     }
 }
 

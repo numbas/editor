@@ -50,6 +50,9 @@
                                     <button type="button" class="btn btn-xs btn-link" title="This variable is used in the testing condition" data-bind="click: $root.mainTabber.setTab('variabletesting')">
                                         <span class="glyphicon glyphicon-flag" data-bind="visible: $parent.usedInTestCondition"></span>
                                     </button>
+                                    <span class="glyphicon glyphicon-info-sign text-muted unused-variable-indicator"
+                                        data-bind="visible: $parent.unused, attr: {title: 'This variable is not used anywhere in the question', 'aria-label': 'Unused variable'}"
+                                        role="img"></span>
                                 </td>
                                 <td>
                                     <span title="This variable is a source of randomisation"  data-bind="visible: $parent.random(), click: $parent.makeCurrentVariable" class="glyphicon glyphicon-random is-random text-muted"></span>

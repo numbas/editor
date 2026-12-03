@@ -238,6 +238,12 @@ table.variable-list .value-cell .value-wrapper {
     font-size: 13px;
 }
 
+.variable-selector .unused-variable-indicator {
+    margin-left: 3px;
+    font-size: 12px;
+    cursor: help;
+}
+
 .variable-reference {
     margin: 0.2em;
 }

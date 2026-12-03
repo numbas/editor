@@ -3712,7 +3712,7 @@ $(document).ready(function() {
         this.variableDisplay = ko.pureComputed(function(){
             return this.part.q.variables().map(function(v){
                 return v.name();
-            });
+            }).sort();
         },this);
         this.replacement = ko.observable(null);
         this.must_go_first = ko.observable(false);

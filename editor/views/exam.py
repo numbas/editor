@@ -21,7 +21,7 @@ from django.views import generic
 import reversion
 
 from editor.forms import ExamForm, NewExamForm, UploadExamForm
-from editor.models import NewExam, NewQuestion, EditorItem, Resource
+from editor.models import NewExam, NewQuestion, NewExamQuestion, EditorItem, Resource
 import editor.models
 from editor.models import Theme, Extension, Contributor
 from editor.views import request_is_ajax
@@ -238,6 +238,89 @@ class CopyView(editor.views.editoritem.CopyView):
 
     model = NewExam
 
+class UndoQuestionCopyView(generic.View):
+    """Restore the original question after an exam editor replacement."""
+
+    http_method_names = ['post']
+
+    def post(self, request, *args, **kwargs):
+        try:
+            original_id = int(request.POST.get('original_question_id', ''))
+            copy_id = int(request.POST.get('copy_question_id', ''))
+        except (TypeError, ValueError):
+            return http.JsonResponse(
+                {'success': False, 'message': 'The question references are invalid.'},
+                status=400,
+            )
+
+        with transaction.atomic():
+            try:
+                exam = NewExam.objects.select_for_update().select_related('editoritem').get(
+                    pk=kwargs['pk'],
+                    editoritem__slug=kwargs['slug'],
+                )
+                original = NewQuestion.objects.select_related('editoritem').get(pk=original_id)
+                copied = NewQuestion.objects.select_for_update().select_related('editoritem').get(pk=copy_id)
+            except (NewExam.DoesNotExist, NewQuestion.DoesNotExist):
+                return http.JsonResponse(
+                    {'success': False, 'message': 'The exam or question no longer exists.'},
+                    status=404,
+                )
+
+            if not exam.editoritem.can_be_edited_by(request.user):
+                return http.JsonResponse(
+                    {'success': False, 'message': 'You do not have permission to edit this exam.'},
+                    status=403,
+                )
+
+            if not original.editoritem.can_be_viewed_by(request.user):
+                return http.JsonResponse(
+                    {'success': False, 'message': 'You no longer have access to the original question.'},
+                    status=403,
+                )
+
+            if copied.editoritem.copy_of_id != original.editoritem_id:
+                return http.JsonResponse(
+                    {'success': False, 'message': 'This copy does not belong to the original question.'},
+                    status=400,
+                )
+
+            if not copied.editoritem.can_be_deleted_by(request.user):
+                return http.JsonResponse(
+                    {'success': False, 'message': 'You do not own this question copy.'},
+                    status=403,
+                )
+
+            # If the replacement has already been saved into this exam, restore
+            # every occurrence at its existing group/order position before
+            # considering deletion. Other exams which use the copy are untouched.
+            links = NewExamQuestion.objects.select_for_update().filter(
+                exam=exam,
+                question=copied,
+            )
+            for link in links:
+                link.question = original
+                link.save(update_fields=['question'])
+
+            copy_is_used = NewExamQuestion.objects.filter(question=copied).exists()
+            copy_has_descendants = copied.editoritem.copies.exists()
+            copy_deleted = False
+
+            if not copy_is_used and not copy_has_descendants:
+                copied.editoritem.delete()
+                copy_deleted = True
+
+        if copy_deleted:
+            message = 'Original question restored. The unused copy was deleted.'
+        else:
+            message = 'Original question restored. The copy was kept because it is used by another exam or has its own copies.'
+
+        return http.JsonResponse({
+            'success': True,
+            'copyDeleted': copy_deleted,
+            'message': message,
+        })
+
 class DeleteView(generic.DeleteView):
     
     """Delete an exam."""
@@ -320,6 +403,11 @@ class UpdateView(editor.views.editoritem.BaseUpdateView):
         self.item_json['is_new'] = self.request.GET.get('new',False)
 
         exam_dict = self.item_json['itemJSON']
+        if self.editable:
+            exam_dict['undoQuestionCopyURL'] = reverse(
+                'exam_undo_question_copy',
+                args=(self.object.pk, self.object.editoritem.slug),
+            )
         if self.request.user.is_authenticated:
             exam_dict['recentQuestions'] = [q.summary() for q in NewQuestion.objects.filter(editoritem__author=self.request.user).order_by('-editoritem__last_modified')[:10]]
             exam_dict['basketQuestions'] = [q.summary() for q in self.request.user.userprofile.question_basket.all()]

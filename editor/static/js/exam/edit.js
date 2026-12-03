@@ -5,6 +5,9 @@ $(document).ready(function() {
 
         Editor.EditorItem.apply(this);
 
+        this.undoQuestionCopyURL = data.undoQuestionCopyURL;
+        this.undoFeedback = ko.observable('');
+
         this.question_view = ko.observable('groups');
         this.edit_question_group = function() {
             e.question_view('groups');
@@ -868,6 +871,9 @@ $(document).ready(function() {
             }
         },this);
         this.published = ko.observable();
+        this.copying = ko.observable(false);
+        this.undoOriginal = ko.observable(null);
+        this.undoInProgress = ko.observable(false);
         this.load(data);
 
         this.variable_overrides = ko.observableArray(Object.values(data.variables || {}).map(function(vd) {
@@ -923,14 +929,108 @@ $(document).ready(function() {
         this.data = data;
 
         this.replaceWithCopy = function() {
-            if(!q.question_group()) {
+            var group = q.question_group();
+            if(!group || q.copying()) {
                 return;
             }
-            $.get(this.url()+'copy/',{csrfmiddlewaretoken: getCSRFtoken(),project:viewModel.project_id}).success(function(data) {
-                var newq = new Question(data,q.exam);
-                var i = q.question_group().questions.indexOf(q)
-                q.question_group().questions.splice(i,1,newq);
-            })
+
+            q.copying(true);
+            q.exam.undoFeedback('');
+
+            $.get(q.url()+'copy/', {
+                csrfmiddlewaretoken: getCSRFtoken(),
+                project: viewModel.project_id
+            }).done(function(data) {
+                var currentGroup = q.question_group();
+                if(!currentGroup) {
+                    // The author removed the original while the copy request was in flight.
+                    // Remove the orphaned copy through the same guarded undo endpoint.
+                    $.post(q.exam.undoQuestionCopyURL, {
+                        csrfmiddlewaretoken: getCSRFtoken(),
+                        original_question_id: q.id(),
+                        copy_question_id: data.id
+                    }).fail(function(xhr) {
+                        var response = xhr.responseJSON || {};
+                        q.exam.undoFeedback(response.message || 'The question was removed, but its temporary copy could not be cleaned up.');
+                    });
+                    return;
+                }
+
+                var index = currentGroup.questions.indexOf(q);
+                if(index == -1) {
+                    $.post(q.exam.undoQuestionCopyURL, {
+                        csrfmiddlewaretoken: getCSRFtoken(),
+                        original_question_id: q.id(),
+                        copy_question_id: data.id
+                    }).fail(function(xhr) {
+                        var response = xhr.responseJSON || {};
+                        q.exam.undoFeedback(response.message || 'The question was moved while copying, and its temporary copy could not be cleaned up.');
+                    });
+                    return;
+                }
+
+                var newq = new Question(data, q.exam);
+                newq.customName(q.customName());
+                newq.copyOverridesFrom(q);
+                newq.undoOriginal(q);
+                currentGroup.questions.splice(index, 1, newq);
+            }).fail(function(xhr) {
+                var response = xhr.responseJSON || {};
+                q.exam.undoFeedback(response.message || 'The question could not be copied. Your exam has not been changed.');
+            }).always(function() {
+                q.copying(false);
+            });
+        };
+
+        this.undoReplacement = function() {
+            var original = q.undoOriginal();
+            if(!original || q.undoInProgress()) {
+                return;
+            }
+
+            q.undoInProgress(true);
+            q.exam.undoFeedback('');
+
+            $.ajax({
+                url: q.exam.undoQuestionCopyURL,
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    csrfmiddlewaretoken: getCSRFtoken(),
+                    original_question_id: original.id(),
+                    copy_question_id: q.id()
+                }
+            }).done(function(response) {
+                q.exam.question_groups().forEach(function(group) {
+                    // A copied question can appear more than once in an exam.
+                    // The server restores every matching relationship, so keep
+                    // the client-side groups in sync as well.
+                    group.questions().slice().forEach(function(question) {
+                        if(question.id() != q.id()) {
+                            return;
+                        }
+
+                        var index = group.questions.indexOf(question);
+                        if(index == -1) {
+                            return;
+                        }
+
+                        var restored = question === q ? original : original.clone();
+                        if(question !== q) {
+                            restored.customName(question.customName());
+                            restored.copyOverridesFrom(question);
+                        }
+                        group.questions.splice(index, 1, restored);
+                    });
+                });
+                q.undoOriginal(null);
+                q.exam.undoFeedback(response.message);
+            }).fail(function(xhr) {
+                var response = xhr.responseJSON || {};
+                q.exam.undoFeedback(response.message || 'Undo failed. The replacement question is still in your exam.');
+            }).always(function() {
+                q.undoInProgress(false);
+            });
         }
 
     }
@@ -971,6 +1071,18 @@ $(document).ready(function() {
 
         clone: function() {
             return new Question(this.data,this.exam);
+        },
+
+        copyOverridesFrom: function(other) {
+            this.variable_overrides(other.variable_overrides().map(function(v) {
+                var override = new VariableOverride(this, {
+                    name: v.name,
+                    description: v.description,
+                    definition: v.original_definition
+                });
+                override.definition(v.definition());
+                return override;
+            }, this));
         },
 
         add: function() {

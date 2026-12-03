@@ -112,6 +112,8 @@ urlpatterns = [
 
     path('exam/<int:pk>/<numbasslug:slug>/', exam.UpdateView.as_view(),
         name='exam_edit'),
+    path('exam/<int:pk>/<numbasslug:slug>/undo-question-copy/',
+        login_required(exam.UndoQuestionCopyView.as_view()), name='exam_undo_question_copy'),
 
     path('exam/<int:pk>/<numbasslug:slug>/copy/', login_required(exam.CopyView.as_view()), name='exam_copy',),
 

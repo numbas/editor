@@ -53,6 +53,8 @@ from examparser import numbasobject
 from .notify_watching import notify_watching
 from .jsonfield import JSONField
 
+from accounts.util import user_json
+
 NUMBAS_PATH = settings.GLOBAL_SETTINGS['NUMBAS_PATH']
 
 PUBLIC_ACCESS_CHOICES = (('hidden', 'Hidden'), ('view', 'Public can view'), ('edit', 'Public can edit'))
@@ -1395,7 +1397,7 @@ class EditorItem(models.Model, NumbasObject, ControlledObject):
             'id': self.rel_obj.id,
             'editoritem_id': self.id,
             'project_id': self.project.id,
-            'author': self.author_id,
+            'author': user_json(self.author),
             'metadata': self.metadata,
             'published': self.published,
             'JSONContent': self.parsed_content.data,

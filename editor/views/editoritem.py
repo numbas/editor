@@ -301,6 +301,12 @@ class BaseUpdateView(generic.UpdateView):
         if self.editable:
             self.item_json['access_rights'] = context['access_rights']
 
+        if self.request.user == self.object.editoritem.author or self.request.user == self.object.editoritem.project.owner:
+            self.item_json.update({
+                'transfer_ownership_url': reverse('item_transfer_ownership', args=(self.object.editoritem.pk,)),
+                'move_project_url': reverse('item_move_project', args=(self.object.editoritem.pk,)),
+            })
+
         context['stamp_choices'] = editor.models.STAMP_STATUS_CHOICES
 
         context['preferred_locale'] = self.request.user.userprofile.language if not self.request.user.is_anonymous else 'en-GB'

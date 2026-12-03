@@ -251,6 +251,9 @@ class Extension {
     }
 }
 
+const item_json = JSON.parse(document.getElementById('item-json').textContent);
+window.item_json = item_json;
+
 const extensions = Object.fromEntries(item_json.numbasExtensions.map(def => {
     return [def.location, new Extension(def)];
 }));
@@ -292,6 +295,10 @@ const app = Elm.QuestionEditor.init({
 
 app.ports.save_tab_state.subscribe(state => {
     history_state.save('tabs', state);
+});
+
+app.ports.close_modal.subscribe(id => {
+    document.getElementById(id).close();
 });
 
 let variable_generation_run_number = 0;

@@ -6295,15 +6295,25 @@ var $author$project$QuestionEditor$ActiveModelRecord = function (id_acc) {
 										return function (pk) {
 											return function (preview) {
 												return function (project) {
-													return function (urls) {
-														return function (share) {
-															return function (extensions) {
-																return function (jme_types) {
-																	return function (ui) {
-																		return function (numbas) {
-																			return function (default_settings) {
-																				return function (history) {
-																					return {adding_part: adding_part, default_settings: default_settings, drag_variable_state: drag_variable_state, extension_search: extension_search, extensions: extensions, field_search: field_search, find_variable_references_debouncer: find_variable_references_debouncer, generate_variables_debouncer: generate_variables_debouncer, history: history, id_acc: id_acc, jme_types: jme_types, last_saved: last_saved, numbas: numbas, pk: pk, preview: preview, project: project, saving: saving, share: share, tab_state: tab_state, ui: ui, urls: urls};
+													return function (author) {
+														return function (transfer_ownership_url) {
+															return function (move_project_url) {
+																return function (licences) {
+																	return function (ability_frameworks) {
+																		return function (urls) {
+																			return function (share) {
+																				return function (extensions) {
+																					return function (jme_types) {
+																						return function (ui) {
+																							return function (numbas) {
+																								return function (default_settings) {
+																									return function (history) {
+																										return {ability_frameworks: ability_frameworks, adding_part: adding_part, author: author, default_settings: default_settings, drag_variable_state: drag_variable_state, extension_search: extension_search, extensions: extensions, field_search: field_search, find_variable_references_debouncer: find_variable_references_debouncer, generate_variables_debouncer: generate_variables_debouncer, history: history, id_acc: id_acc, jme_types: jme_types, last_saved: last_saved, licences: licences, move_project_url: move_project_url, numbas: numbas, pk: pk, preview: preview, project: project, saving: saving, share: share, tab_state: tab_state, transfer_ownership_url: transfer_ownership_url, ui: ui, urls: urls};
+																									};
+																								};
+																							};
+																						};
+																					};
 																				};
 																			};
 																		};
@@ -6366,11 +6376,68 @@ var $Gizra$elm_debouncer$Debouncer$Basic$debounce = function (interval) {
 		$Gizra$elm_debouncer$Debouncer$Basic$manual);
 };
 var $Gizra$elm_debouncer$Debouncer$Messages$debounce = $Gizra$elm_debouncer$Debouncer$Basic$debounce;
+var $author$project$QuestionEditor$AbilityFramework = F4(
+	function (pk, name, description, levels) {
+		return {description: description, levels: levels, name: name, pk: pk};
+	});
+var $author$project$QuestionEditor$AbilityLevel = F5(
+	function (pk, name, description, start, end) {
+		return {description: description, end: end, name: name, pk: pk, start: start};
+	});
+var $elm$json$Json$Decode$int = _Json_decodeInt;
+var $author$project$QuestionEditor$decode_ability_level = A2(
+	$elm_community$json_extra$Json$Decode$Extra$andMap,
+	A2($elm$json$Json$Decode$field, 'end', $elm$json$Json$Decode$float),
+	A2(
+		$elm_community$json_extra$Json$Decode$Extra$andMap,
+		A2($elm$json$Json$Decode$field, 'start', $elm$json$Json$Decode$float),
+		A2(
+			$elm_community$json_extra$Json$Decode$Extra$andMap,
+			A2($elm$json$Json$Decode$field, 'description', $elm$json$Json$Decode$string),
+			A2(
+				$elm_community$json_extra$Json$Decode$Extra$andMap,
+				A2($elm$json$Json$Decode$field, 'name', $elm$json$Json$Decode$string),
+				A2(
+					$elm_community$json_extra$Json$Decode$Extra$andMap,
+					A2($elm$json$Json$Decode$field, 'pk', $elm$json$Json$Decode$int),
+					$elm$json$Json$Decode$succeed($author$project$QuestionEditor$AbilityLevel))))));
+var $author$project$QuestionEditor$decode_ability_framework = A2(
+	$elm_community$json_extra$Json$Decode$Extra$andMap,
+	A2(
+		$elm$json$Json$Decode$field,
+		'levels',
+		$elm$json$Json$Decode$list($author$project$QuestionEditor$decode_ability_level)),
+	A2(
+		$elm_community$json_extra$Json$Decode$Extra$andMap,
+		A2($elm$json$Json$Decode$field, 'description', $elm$json$Json$Decode$string),
+		A2(
+			$elm_community$json_extra$Json$Decode$Extra$andMap,
+			A2($elm$json$Json$Decode$field, 'name', $elm$json$Json$Decode$string),
+			A2(
+				$elm_community$json_extra$Json$Decode$Extra$andMap,
+				A2($elm$json$Json$Decode$field, 'pk', $elm$json$Json$Decode$int),
+				$elm$json$Json$Decode$succeed($author$project$QuestionEditor$AbilityFramework)))));
+var $author$project$QuestionEditor$EditorUrls = F4(
+	function (copy, _delete, download, source) {
+		return {copy: copy, _delete: _delete, download: download, source: source};
+	});
+var $author$project$QuestionEditor$decode_editor_urls = A2(
+	$elm_community$json_extra$Json$Decode$Extra$andMap,
+	A2($elm$json$Json$Decode$field, 'source', $elm$json$Json$Decode$string),
+	A2(
+		$elm_community$json_extra$Json$Decode$Extra$andMap,
+		A2($elm$json$Json$Decode$field, 'download', $elm$json$Json$Decode$string),
+		A2(
+			$elm_community$json_extra$Json$Decode$Extra$andMap,
+			A2($elm$json$Json$Decode$field, 'delete', $elm$json$Json$Decode$string),
+			A2(
+				$elm_community$json_extra$Json$Decode$Extra$andMap,
+				A2($elm$json$Json$Decode$field, 'copy', $elm$json$Json$Decode$string),
+				$elm$json$Json$Decode$succeed($author$project$QuestionEditor$EditorUrls)))));
 var $author$project$QuestionEditor$Extension = F9(
 	function (name, location, edit_url, can_edit, url, pk, script_url, scripts, stylesheets) {
 		return {can_edit: can_edit, edit_url: edit_url, location: location, name: name, pk: pk, script_url: script_url, scripts: scripts, stylesheets: stylesheets, url: url};
 	});
-var $elm$json$Json$Decode$int = _Json_decodeInt;
 var $author$project$QuestionEditor$decode_extension = A2(
 	$elm_community$json_extra$Json$Decode$Extra$andMap,
 	A2(
@@ -6405,6 +6472,41 @@ var $author$project$QuestionEditor$decode_extension = A2(
 									$elm_community$json_extra$Json$Decode$Extra$andMap,
 									A2($elm$json$Json$Decode$field, 'name', $elm$json$Json$Decode$string),
 									$elm$json$Json$Decode$succeed($author$project$QuestionEditor$Extension))))))))));
+var $author$project$QuestionEditor$Licence = F7(
+	function (can_modify, can_reuse, can_sell, name, pk, short_name, url) {
+		return {can_modify: can_modify, can_reuse: can_reuse, can_sell: can_sell, name: name, pk: pk, short_name: short_name, url: url};
+	});
+var $author$project$QuestionEditor$decode_licence = A2(
+	$elm_community$json_extra$Json$Decode$Extra$andMap,
+	A2(
+		$elm$json$Json$Decode$field,
+		'url',
+		A2(
+			$elm$json$Json$Decode$andThen,
+			function (s) {
+				return (s === '') ? $elm$json$Json$Decode$succeed($elm$core$Maybe$Nothing) : $elm$json$Json$Decode$succeed(
+					$elm$core$Maybe$Just(s));
+			},
+			$elm$json$Json$Decode$string)),
+	A2(
+		$elm_community$json_extra$Json$Decode$Extra$andMap,
+		A2($elm$json$Json$Decode$field, 'short_name', $elm$json$Json$Decode$string),
+		A2(
+			$elm_community$json_extra$Json$Decode$Extra$andMap,
+			A2($elm$json$Json$Decode$field, 'pk', $elm$json$Json$Decode$int),
+			A2(
+				$elm_community$json_extra$Json$Decode$Extra$andMap,
+				A2($elm$json$Json$Decode$field, 'name', $elm$json$Json$Decode$string),
+				A2(
+					$elm_community$json_extra$Json$Decode$Extra$andMap,
+					A2($elm$json$Json$Decode$field, 'can_sell', $elm$json$Json$Decode$bool),
+					A2(
+						$elm_community$json_extra$Json$Decode$Extra$andMap,
+						A2($elm$json$Json$Decode$field, 'can_reuse', $elm$json$Json$Decode$bool),
+						A2(
+							$elm_community$json_extra$Json$Decode$Extra$andMap,
+							A2($elm$json$Json$Decode$field, 'can_modify', $elm$json$Json$Decode$bool),
+							$elm$json$Json$Decode$succeed($author$project$QuestionEditor$Licence))))))));
 var $author$project$QuestionEditor$Preview = F2(
 	function (url, target) {
 		return {target: target, url: url};
@@ -7472,28 +7574,821 @@ var $author$project$QuestionEditor$decode_ui = A2(
 							['item_json', 'icon_map']),
 						$elm$json$Json$Decode$dict($elm$json$Json$Decode$string)),
 					$elm$json$Json$Decode$succeed($author$project$Ui$UiConfig))))));
-var $author$project$QuestionEditor$EditorUrls = F4(
-	function (copy, _delete, download, source) {
-		return {copy: copy, _delete: _delete, download: download, source: source};
+var $author$project$QuestionEditor$User = F5(
+	function (id, profile_url, name, link, autocomplete_entry) {
+		return {autocomplete_entry: autocomplete_entry, id: id, link: link, name: name, profile_url: profile_url};
 	});
-var $author$project$QuestionEditor$decode_urls = A2(
+var $author$project$QuestionEditor$decode_user = A2(
 	$elm_community$json_extra$Json$Decode$Extra$andMap,
-	A2($elm$json$Json$Decode$field, 'source', $elm$json$Json$Decode$string),
+	A2($elm$json$Json$Decode$field, 'autocomplete_entry', $elm$json$Json$Decode$string),
 	A2(
 		$elm_community$json_extra$Json$Decode$Extra$andMap,
-		A2($elm$json$Json$Decode$field, 'download', $elm$json$Json$Decode$string),
+		A2($elm$json$Json$Decode$field, 'link', $elm$json$Json$Decode$string),
 		A2(
 			$elm_community$json_extra$Json$Decode$Extra$andMap,
-			A2($elm$json$Json$Decode$field, 'delete', $elm$json$Json$Decode$string),
+			A2($elm$json$Json$Decode$field, 'name', $elm$json$Json$Decode$string),
 			A2(
 				$elm_community$json_extra$Json$Decode$Extra$andMap,
-				A2($elm$json$Json$Decode$field, 'copy', $elm$json$Json$Decode$string),
-				$elm$json$Json$Decode$succeed($author$project$QuestionEditor$EditorUrls)))));
+				A2($elm$json$Json$Decode$field, 'profile', $elm$json$Json$Decode$string),
+				A2(
+					$elm_community$json_extra$Json$Decode$Extra$andMap,
+					A2($elm$json$Json$Decode$field, 'id', $elm$json$Json$Decode$int),
+					$elm$json$Json$Decode$succeed($author$project$QuestionEditor$User))))));
+var $author$project$QuestionEditor$encode_saved_ability_level = function (_v0) {
+	var framework = _v0.a;
+	var level = _v0.b;
+	return $elm$json$Json$Encode$object(
+		_List_fromArray(
+			[
+				_Utils_Tuple2(
+				'framework',
+				$elm$json$Json$Encode$string(framework)),
+				_Utils_Tuple2(
+				'level',
+				$elm$json$Json$Encode$string(level))
+			]));
+};
 var $author$project$FilterList$init = '';
 var $author$project$History$init = function (state) {
 	return {current: state, future: _List_Nil, past: _List_Nil, small_change: false};
 };
 var $author$project$Reorder$init_state = {dragging: $elm$core$Maybe$Nothing, dragging_over: $elm$core$Maybe$Nothing};
+var $elm$json$Json$Decode$maybe = function (decoder) {
+	return $elm$json$Json$Decode$oneOf(
+		_List_fromArray(
+			[
+				A2($elm$json$Json$Decode$map, $elm$core$Maybe$Just, decoder),
+				$elm$json$Json$Decode$succeed($elm$core$Maybe$Nothing)
+			]));
+};
+var $author$project$Settings$Index = function (a) {
+	return {$: 'Index', a: a};
+};
+var $elm$core$List$repeatHelp = F3(
+	function (result, n, value) {
+		repeatHelp:
+		while (true) {
+			if (n <= 0) {
+				return result;
+			} else {
+				var $temp$result = A2($elm$core$List$cons, value, result),
+					$temp$n = n - 1,
+					$temp$value = value;
+				result = $temp$result;
+				n = $temp$n;
+				value = $temp$value;
+				continue repeatHelp;
+			}
+		}
+	});
+var $elm$core$List$repeat = F2(
+	function (n, value) {
+		return A3($elm$core$List$repeatHelp, _List_Nil, n, value);
+	});
+var $elm$core$List$drop = F2(
+	function (n, list) {
+		drop:
+		while (true) {
+			if (n <= 0) {
+				return list;
+			} else {
+				if (!list.b) {
+					return list;
+				} else {
+					var x = list.a;
+					var xs = list.b;
+					var $temp$n = n - 1,
+						$temp$list = xs;
+					n = $temp$n;
+					list = $temp$list;
+					continue drop;
+				}
+			}
+		}
+	});
+var $elm$core$List$takeReverse = F3(
+	function (n, list, kept) {
+		takeReverse:
+		while (true) {
+			if (n <= 0) {
+				return kept;
+			} else {
+				if (!list.b) {
+					return kept;
+				} else {
+					var x = list.a;
+					var xs = list.b;
+					var $temp$n = n - 1,
+						$temp$list = xs,
+						$temp$kept = A2($elm$core$List$cons, x, kept);
+					n = $temp$n;
+					list = $temp$list;
+					kept = $temp$kept;
+					continue takeReverse;
+				}
+			}
+		}
+	});
+var $elm$core$List$takeTailRec = F2(
+	function (n, list) {
+		return $elm$core$List$reverse(
+			A3($elm$core$List$takeReverse, n, list, _List_Nil));
+	});
+var $elm$core$List$takeFast = F3(
+	function (ctr, n, list) {
+		if (n <= 0) {
+			return _List_Nil;
+		} else {
+			var _v0 = _Utils_Tuple2(n, list);
+			_v0$1:
+			while (true) {
+				_v0$5:
+				while (true) {
+					if (!_v0.b.b) {
+						return list;
+					} else {
+						if (_v0.b.b.b) {
+							switch (_v0.a) {
+								case 1:
+									break _v0$1;
+								case 2:
+									var _v2 = _v0.b;
+									var x = _v2.a;
+									var _v3 = _v2.b;
+									var y = _v3.a;
+									return _List_fromArray(
+										[x, y]);
+								case 3:
+									if (_v0.b.b.b.b) {
+										var _v4 = _v0.b;
+										var x = _v4.a;
+										var _v5 = _v4.b;
+										var y = _v5.a;
+										var _v6 = _v5.b;
+										var z = _v6.a;
+										return _List_fromArray(
+											[x, y, z]);
+									} else {
+										break _v0$5;
+									}
+								default:
+									if (_v0.b.b.b.b && _v0.b.b.b.b.b) {
+										var _v7 = _v0.b;
+										var x = _v7.a;
+										var _v8 = _v7.b;
+										var y = _v8.a;
+										var _v9 = _v8.b;
+										var z = _v9.a;
+										var _v10 = _v9.b;
+										var w = _v10.a;
+										var tl = _v10.b;
+										return (ctr > 1000) ? A2(
+											$elm$core$List$cons,
+											x,
+											A2(
+												$elm$core$List$cons,
+												y,
+												A2(
+													$elm$core$List$cons,
+													z,
+													A2(
+														$elm$core$List$cons,
+														w,
+														A2($elm$core$List$takeTailRec, n - 4, tl))))) : A2(
+											$elm$core$List$cons,
+											x,
+											A2(
+												$elm$core$List$cons,
+												y,
+												A2(
+													$elm$core$List$cons,
+													z,
+													A2(
+														$elm$core$List$cons,
+														w,
+														A3($elm$core$List$takeFast, ctr + 1, n - 4, tl)))));
+									} else {
+										break _v0$5;
+									}
+							}
+						} else {
+							if (_v0.a === 1) {
+								break _v0$1;
+							} else {
+								break _v0$5;
+							}
+						}
+					}
+				}
+				return list;
+			}
+			var _v1 = _v0.b;
+			var x = _v1.a;
+			return _List_fromArray(
+				[x]);
+		}
+	});
+var $elm$core$List$take = F2(
+	function (n, list) {
+		return A3($elm$core$List$takeFast, 0, n, list);
+	});
+var $elm_community$list_extra$List$Extra$updateAt = F3(
+	function (index, fn, list) {
+		if (index < 0) {
+			return list;
+		} else {
+			var tail = A2($elm$core$List$drop, index, list);
+			if (tail.b) {
+				var x = tail.a;
+				var xs = tail.b;
+				return _Utils_ap(
+					A2($elm$core$List$take, index, list),
+					A2(
+						$elm$core$List$cons,
+						fn(x),
+						xs));
+			} else {
+				return list;
+			}
+		}
+	});
+var $author$project$Settings$force_updateAt = F4(
+	function (i, fn, _default, l) {
+		var nl = _Utils_ap(
+			l,
+			A2(
+				$elm$core$List$repeat,
+				(i + 1) - $elm$core$List$length(l),
+				_default));
+		return A3($elm_community$list_extra$List$Extra$updateAt, i, fn, nl);
+	});
+var $elm$core$List$any = F2(
+	function (isOkay, list) {
+		any:
+		while (true) {
+			if (!list.b) {
+				return false;
+			} else {
+				var x = list.a;
+				var xs = list.b;
+				if (isOkay(x)) {
+					return true;
+				} else {
+					var $temp$isOkay = isOkay,
+						$temp$list = xs;
+					isOkay = $temp$isOkay;
+					list = $temp$list;
+					continue any;
+				}
+			}
+		}
+	});
+var $elm$core$List$member = F2(
+	function (x, xs) {
+		return A2(
+			$elm$core$List$any,
+			function (a) {
+				return _Utils_eq(a, x);
+			},
+			xs);
+	});
+var $elm$core$Dict$getMin = function (dict) {
+	getMin:
+	while (true) {
+		if ((dict.$ === 'RBNode_elm_builtin') && (dict.d.$ === 'RBNode_elm_builtin')) {
+			var left = dict.d;
+			var $temp$dict = left;
+			dict = $temp$dict;
+			continue getMin;
+		} else {
+			return dict;
+		}
+	}
+};
+var $elm$core$Dict$moveRedLeft = function (dict) {
+	if (((dict.$ === 'RBNode_elm_builtin') && (dict.d.$ === 'RBNode_elm_builtin')) && (dict.e.$ === 'RBNode_elm_builtin')) {
+		if ((dict.e.d.$ === 'RBNode_elm_builtin') && (dict.e.d.a.$ === 'Red')) {
+			var clr = dict.a;
+			var k = dict.b;
+			var v = dict.c;
+			var _v1 = dict.d;
+			var lClr = _v1.a;
+			var lK = _v1.b;
+			var lV = _v1.c;
+			var lLeft = _v1.d;
+			var lRight = _v1.e;
+			var _v2 = dict.e;
+			var rClr = _v2.a;
+			var rK = _v2.b;
+			var rV = _v2.c;
+			var rLeft = _v2.d;
+			var _v3 = rLeft.a;
+			var rlK = rLeft.b;
+			var rlV = rLeft.c;
+			var rlL = rLeft.d;
+			var rlR = rLeft.e;
+			var rRight = _v2.e;
+			return A5(
+				$elm$core$Dict$RBNode_elm_builtin,
+				$elm$core$Dict$Red,
+				rlK,
+				rlV,
+				A5(
+					$elm$core$Dict$RBNode_elm_builtin,
+					$elm$core$Dict$Black,
+					k,
+					v,
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
+					rlL),
+				A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Black, rK, rV, rlR, rRight));
+		} else {
+			var clr = dict.a;
+			var k = dict.b;
+			var v = dict.c;
+			var _v4 = dict.d;
+			var lClr = _v4.a;
+			var lK = _v4.b;
+			var lV = _v4.c;
+			var lLeft = _v4.d;
+			var lRight = _v4.e;
+			var _v5 = dict.e;
+			var rClr = _v5.a;
+			var rK = _v5.b;
+			var rV = _v5.c;
+			var rLeft = _v5.d;
+			var rRight = _v5.e;
+			if (clr.$ === 'Black') {
+				return A5(
+					$elm$core$Dict$RBNode_elm_builtin,
+					$elm$core$Dict$Black,
+					k,
+					v,
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight));
+			} else {
+				return A5(
+					$elm$core$Dict$RBNode_elm_builtin,
+					$elm$core$Dict$Black,
+					k,
+					v,
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight));
+			}
+		}
+	} else {
+		return dict;
+	}
+};
+var $elm$core$Dict$moveRedRight = function (dict) {
+	if (((dict.$ === 'RBNode_elm_builtin') && (dict.d.$ === 'RBNode_elm_builtin')) && (dict.e.$ === 'RBNode_elm_builtin')) {
+		if ((dict.d.d.$ === 'RBNode_elm_builtin') && (dict.d.d.a.$ === 'Red')) {
+			var clr = dict.a;
+			var k = dict.b;
+			var v = dict.c;
+			var _v1 = dict.d;
+			var lClr = _v1.a;
+			var lK = _v1.b;
+			var lV = _v1.c;
+			var _v2 = _v1.d;
+			var _v3 = _v2.a;
+			var llK = _v2.b;
+			var llV = _v2.c;
+			var llLeft = _v2.d;
+			var llRight = _v2.e;
+			var lRight = _v1.e;
+			var _v4 = dict.e;
+			var rClr = _v4.a;
+			var rK = _v4.b;
+			var rV = _v4.c;
+			var rLeft = _v4.d;
+			var rRight = _v4.e;
+			return A5(
+				$elm$core$Dict$RBNode_elm_builtin,
+				$elm$core$Dict$Red,
+				lK,
+				lV,
+				A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Black, llK, llV, llLeft, llRight),
+				A5(
+					$elm$core$Dict$RBNode_elm_builtin,
+					$elm$core$Dict$Black,
+					k,
+					v,
+					lRight,
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight)));
+		} else {
+			var clr = dict.a;
+			var k = dict.b;
+			var v = dict.c;
+			var _v5 = dict.d;
+			var lClr = _v5.a;
+			var lK = _v5.b;
+			var lV = _v5.c;
+			var lLeft = _v5.d;
+			var lRight = _v5.e;
+			var _v6 = dict.e;
+			var rClr = _v6.a;
+			var rK = _v6.b;
+			var rV = _v6.c;
+			var rLeft = _v6.d;
+			var rRight = _v6.e;
+			if (clr.$ === 'Black') {
+				return A5(
+					$elm$core$Dict$RBNode_elm_builtin,
+					$elm$core$Dict$Black,
+					k,
+					v,
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight));
+			} else {
+				return A5(
+					$elm$core$Dict$RBNode_elm_builtin,
+					$elm$core$Dict$Black,
+					k,
+					v,
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
+					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight));
+			}
+		}
+	} else {
+		return dict;
+	}
+};
+var $elm$core$Dict$removeHelpPrepEQGT = F7(
+	function (targetKey, dict, color, key, value, left, right) {
+		if ((left.$ === 'RBNode_elm_builtin') && (left.a.$ === 'Red')) {
+			var _v1 = left.a;
+			var lK = left.b;
+			var lV = left.c;
+			var lLeft = left.d;
+			var lRight = left.e;
+			return A5(
+				$elm$core$Dict$RBNode_elm_builtin,
+				color,
+				lK,
+				lV,
+				lLeft,
+				A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, key, value, lRight, right));
+		} else {
+			_v2$2:
+			while (true) {
+				if ((right.$ === 'RBNode_elm_builtin') && (right.a.$ === 'Black')) {
+					if (right.d.$ === 'RBNode_elm_builtin') {
+						if (right.d.a.$ === 'Black') {
+							var _v3 = right.a;
+							var _v4 = right.d;
+							var _v5 = _v4.a;
+							return $elm$core$Dict$moveRedRight(dict);
+						} else {
+							break _v2$2;
+						}
+					} else {
+						var _v6 = right.a;
+						var _v7 = right.d;
+						return $elm$core$Dict$moveRedRight(dict);
+					}
+				} else {
+					break _v2$2;
+				}
+			}
+			return dict;
+		}
+	});
+var $elm$core$Dict$removeMin = function (dict) {
+	if ((dict.$ === 'RBNode_elm_builtin') && (dict.d.$ === 'RBNode_elm_builtin')) {
+		var color = dict.a;
+		var key = dict.b;
+		var value = dict.c;
+		var left = dict.d;
+		var lColor = left.a;
+		var lLeft = left.d;
+		var right = dict.e;
+		if (lColor.$ === 'Black') {
+			if ((lLeft.$ === 'RBNode_elm_builtin') && (lLeft.a.$ === 'Red')) {
+				var _v3 = lLeft.a;
+				return A5(
+					$elm$core$Dict$RBNode_elm_builtin,
+					color,
+					key,
+					value,
+					$elm$core$Dict$removeMin(left),
+					right);
+			} else {
+				var _v4 = $elm$core$Dict$moveRedLeft(dict);
+				if (_v4.$ === 'RBNode_elm_builtin') {
+					var nColor = _v4.a;
+					var nKey = _v4.b;
+					var nValue = _v4.c;
+					var nLeft = _v4.d;
+					var nRight = _v4.e;
+					return A5(
+						$elm$core$Dict$balance,
+						nColor,
+						nKey,
+						nValue,
+						$elm$core$Dict$removeMin(nLeft),
+						nRight);
+				} else {
+					return $elm$core$Dict$RBEmpty_elm_builtin;
+				}
+			}
+		} else {
+			return A5(
+				$elm$core$Dict$RBNode_elm_builtin,
+				color,
+				key,
+				value,
+				$elm$core$Dict$removeMin(left),
+				right);
+		}
+	} else {
+		return $elm$core$Dict$RBEmpty_elm_builtin;
+	}
+};
+var $elm$core$Dict$removeHelp = F2(
+	function (targetKey, dict) {
+		if (dict.$ === 'RBEmpty_elm_builtin') {
+			return $elm$core$Dict$RBEmpty_elm_builtin;
+		} else {
+			var color = dict.a;
+			var key = dict.b;
+			var value = dict.c;
+			var left = dict.d;
+			var right = dict.e;
+			if (_Utils_cmp(targetKey, key) < 0) {
+				if ((left.$ === 'RBNode_elm_builtin') && (left.a.$ === 'Black')) {
+					var _v4 = left.a;
+					var lLeft = left.d;
+					if ((lLeft.$ === 'RBNode_elm_builtin') && (lLeft.a.$ === 'Red')) {
+						var _v6 = lLeft.a;
+						return A5(
+							$elm$core$Dict$RBNode_elm_builtin,
+							color,
+							key,
+							value,
+							A2($elm$core$Dict$removeHelp, targetKey, left),
+							right);
+					} else {
+						var _v7 = $elm$core$Dict$moveRedLeft(dict);
+						if (_v7.$ === 'RBNode_elm_builtin') {
+							var nColor = _v7.a;
+							var nKey = _v7.b;
+							var nValue = _v7.c;
+							var nLeft = _v7.d;
+							var nRight = _v7.e;
+							return A5(
+								$elm$core$Dict$balance,
+								nColor,
+								nKey,
+								nValue,
+								A2($elm$core$Dict$removeHelp, targetKey, nLeft),
+								nRight);
+						} else {
+							return $elm$core$Dict$RBEmpty_elm_builtin;
+						}
+					}
+				} else {
+					return A5(
+						$elm$core$Dict$RBNode_elm_builtin,
+						color,
+						key,
+						value,
+						A2($elm$core$Dict$removeHelp, targetKey, left),
+						right);
+				}
+			} else {
+				return A2(
+					$elm$core$Dict$removeHelpEQGT,
+					targetKey,
+					A7($elm$core$Dict$removeHelpPrepEQGT, targetKey, dict, color, key, value, left, right));
+			}
+		}
+	});
+var $elm$core$Dict$removeHelpEQGT = F2(
+	function (targetKey, dict) {
+		if (dict.$ === 'RBNode_elm_builtin') {
+			var color = dict.a;
+			var key = dict.b;
+			var value = dict.c;
+			var left = dict.d;
+			var right = dict.e;
+			if (_Utils_eq(targetKey, key)) {
+				var _v1 = $elm$core$Dict$getMin(right);
+				if (_v1.$ === 'RBNode_elm_builtin') {
+					var minKey = _v1.b;
+					var minValue = _v1.c;
+					return A5(
+						$elm$core$Dict$balance,
+						color,
+						minKey,
+						minValue,
+						left,
+						$elm$core$Dict$removeMin(right));
+				} else {
+					return $elm$core$Dict$RBEmpty_elm_builtin;
+				}
+			} else {
+				return A5(
+					$elm$core$Dict$balance,
+					color,
+					key,
+					value,
+					left,
+					A2($elm$core$Dict$removeHelp, targetKey, right));
+			}
+		} else {
+			return $elm$core$Dict$RBEmpty_elm_builtin;
+		}
+	});
+var $elm$core$Dict$remove = F2(
+	function (key, dict) {
+		var _v0 = A2($elm$core$Dict$removeHelp, key, dict);
+		if ((_v0.$ === 'RBNode_elm_builtin') && (_v0.a.$ === 'Red')) {
+			var _v1 = _v0.a;
+			var k = _v0.b;
+			var v = _v0.c;
+			var l = _v0.d;
+			var r = _v0.e;
+			return A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Black, k, v, l, r);
+		} else {
+			var x = _v0;
+			return x;
+		}
+	});
+var $elm$core$Dict$update = F3(
+	function (targetKey, alter, dictionary) {
+		var _v0 = alter(
+			A2($elm$core$Dict$get, targetKey, dictionary));
+		if (_v0.$ === 'Just') {
+			var value = _v0.a;
+			return A3($elm$core$Dict$insert, targetKey, value, dictionary);
+		} else {
+			return A2($elm$core$Dict$remove, targetKey, dictionary);
+		}
+	});
+var $author$project$Settings$setAt = F3(
+	function (at_, v, settings) {
+		var setValue = F2(
+			function (aa, ss) {
+				setValue:
+				while (true) {
+					if (!aa.b) {
+						return v;
+					} else {
+						switch (aa.a.$) {
+							case 'Index':
+								var i = aa.a.a;
+								var rest = aa.b;
+								return A2(
+									$elm$json$Json$Encode$list,
+									$elm$core$Basics$identity,
+									A4(
+										$author$project$Settings$force_updateAt,
+										i,
+										setValue(rest),
+										$elm$json$Json$Encode$null,
+										A2(
+											$elm$core$Result$withDefault,
+											_List_Nil,
+											A2(
+												$elm$json$Json$Decode$decodeValue,
+												$elm$json$Json$Decode$list($elm$json$Json$Decode$value),
+												ss))));
+							case 'Field':
+								var k = aa.a.a;
+								var rest = aa.b;
+								return A3(
+									$elm$json$Json$Encode$dict,
+									$elm$core$Basics$identity,
+									$elm$core$Basics$identity,
+									A3(
+										$elm$core$Dict$update,
+										k,
+										A2(
+											$elm$core$Basics$composeR,
+											$elm$core$Maybe$withDefault(
+												$elm$json$Json$Encode$object(_List_Nil)),
+											A2(
+												$elm$core$Basics$composeR,
+												setValue(rest),
+												$elm$core$Maybe$Just)),
+										A2(
+											$elm$core$Result$withDefault,
+											$elm$core$Dict$fromList(_List_Nil),
+											A2(
+												$elm$json$Json$Decode$decodeValue,
+												$elm$json$Json$Decode$dict($elm$json$Json$Decode$value),
+												ss))));
+							case 'Key':
+								if (!aa.b.b) {
+									var k = aa.a.a;
+									var nk = A2(
+										$elm$core$Result$withDefault,
+										k,
+										A2($elm$json$Json$Decode$decodeValue, $elm$json$Json$Decode$string, v));
+									return A3(
+										$elm$json$Json$Encode$dict,
+										$elm$core$Basics$identity,
+										$elm$core$Basics$identity,
+										$elm$core$Dict$fromList(
+											A2(
+												$elm$core$List$map,
+												function (_v1) {
+													var k2 = _v1.a;
+													var v2 = _v1.b;
+													return _Utils_Tuple2(
+														_Utils_eq(k2, k) ? nk : k2,
+														v2);
+												},
+												function (l) {
+													return A2(
+														$elm$core$List$member,
+														k,
+														A2($elm$core$List$map, $elm$core$Tuple$first, l)) ? l : _Utils_ap(
+														l,
+														_List_fromArray(
+															[
+																_Utils_Tuple2(k, $elm$json$Json$Encode$null)
+															]));
+												}(
+													$elm$core$Dict$toList(
+														A2(
+															$elm$core$Result$withDefault,
+															$elm$core$Dict$fromList(_List_Nil),
+															A2(
+																$elm$json$Json$Decode$decodeValue,
+																$elm$json$Json$Decode$dict($elm$json$Json$Decode$value),
+																ss)))))));
+								} else {
+									var k = aa.a.a;
+									var rest = aa.b;
+									return A3(
+										$elm$json$Json$Encode$dict,
+										$elm$core$Basics$identity,
+										$elm$core$Basics$identity,
+										A3(
+											$elm$core$Dict$update,
+											k,
+											A2(
+												$elm$core$Basics$composeR,
+												$elm$core$Maybe$withDefault(
+													$elm$json$Json$Encode$object(_List_Nil)),
+												A2(
+													$elm$core$Basics$composeR,
+													setValue(rest),
+													$elm$core$Maybe$Just)),
+											A2(
+												$elm$core$Result$withDefault,
+												$elm$core$Dict$fromList(_List_Nil),
+												A2(
+													$elm$json$Json$Decode$decodeValue,
+													$elm$json$Json$Decode$dict($elm$json$Json$Decode$value),
+													ss))));
+								}
+							default:
+								var _v2 = aa.a;
+								var prop = _v2.a;
+								var _default = _v2.b;
+								var rest = aa.b;
+								var i = A2(
+									$elm$core$Result$withDefault,
+									0,
+									A2(
+										$elm$json$Json$Decode$decodeValue,
+										$author$project$Settings$decode_index_where(prop),
+										ss));
+								var nss = A2(
+									$elm$json$Json$Encode$list,
+									$elm$core$Basics$identity,
+									A4(
+										$author$project$Settings$force_updateAt,
+										i,
+										$elm$core$Basics$identity,
+										_default,
+										A2(
+											$elm$core$Result$withDefault,
+											_List_Nil,
+											A2(
+												$elm$json$Json$Decode$decodeValue,
+												$elm$json$Json$Decode$list($elm$json$Json$Decode$value),
+												ss))));
+								var $temp$aa = A2(
+									$elm$core$List$cons,
+									$author$project$Settings$Index(i),
+									rest),
+									$temp$ss = nss;
+								aa = $temp$aa;
+								ss = $temp$ss;
+								continue setValue;
+						}
+					}
+				}
+			});
+		return _Utils_update(
+			settings,
+			{
+				value: A2(setValue, at_, settings.value)
+			});
+	});
 var $elm$core$List$maximum = function (list) {
 	if (list.b) {
 		var x = list.a;
@@ -7562,20 +8457,74 @@ var $author$project$QuestionEditor$decode_flags = A2(
 				$author$project$QuestionEditor$andThen2,
 				F2(
 					function (numbas, default_settings) {
-						return A2(
-							$elm$json$Json$Decode$map,
-							function (q) {
-								return A3(
-									partial,
-									numbas,
-									default_settings,
-									$author$project$History$init(q));
-							},
+						return A3(
+							$elm$json$Json$Decode$map2,
+							F2(
+								function (q, ability_level_pks) {
+									var pk_set = $elm$core$Set$fromList(ability_level_pks);
+									var model = function (qq) {
+										return A3(
+											partial,
+											numbas,
+											default_settings,
+											$author$project$History$init(qq));
+									};
+									var ability_levels = A2(
+										$elm$json$Json$Encode$list,
+										$author$project$QuestionEditor$encode_saved_ability_level,
+										A2(
+											$elm$core$List$map,
+											function (_v0) {
+												var f = _v0.a;
+												var l = _v0.b;
+												return _Utils_Tuple2(f.name, l.name);
+											},
+											A2(
+												$elm$core$List$filter,
+												A2(
+													$elm$core$Basics$composeR,
+													$elm$core$Tuple$second,
+													A2(
+														$elm$core$Basics$composeR,
+														function ($) {
+															return $.pk;
+														},
+														function (pk) {
+															return A2($elm$core$Set$member, pk, pk_set);
+														})),
+												A2(
+													$elm$core$List$concatMap,
+													function (f) {
+														return A2(
+															$elm$core$List$map,
+															$elm$core$Tuple$pair(f),
+															f.levels);
+													},
+													model(q).ability_frameworks))));
+									var nq = _Utils_update(
+										q,
+										{
+											settings: A3(
+												$author$project$Settings$setAt,
+												_List_fromArray(
+													[
+														$author$project$Settings$field('ability_levels')
+													]),
+												ability_levels,
+												q.settings)
+										});
+									return model(nq);
+								}),
 							A2(
 								$elm$json$Json$Decode$at,
 								_List_fromArray(
 									['item_json', 'itemJSON', 'JSONContent']),
-								$author$project$QuestionEditor$decode_question(default_settings)));
+								$author$project$QuestionEditor$decode_question(default_settings)),
+							A2(
+								$elm$json$Json$Decode$at,
+								_List_fromArray(
+									['item_json', 'itemJSON', 'ability_levels']),
+								$elm$json$Json$Decode$list($elm$json$Json$Decode$int)));
 					}),
 				A2($elm$json$Json$Decode$field, 'Numbas', $elm$json$Json$Decode$value),
 				A2($elm$json$Json$Decode$field, 'default_settings', $elm$json$Json$Decode$value));
@@ -7609,46 +8558,81 @@ var $author$project$QuestionEditor$decode_flags = A2(
 								$elm$json$Json$Decode$at,
 								_List_fromArray(
 									['item_json', 'urls']),
-								$author$project$QuestionEditor$decode_urls),
+								$author$project$QuestionEditor$decode_editor_urls),
 							A2(
 								$elm_community$json_extra$Json$Decode$Extra$andMap,
 								A2(
 									$elm$json$Json$Decode$at,
 									_List_fromArray(
-										['item_json', 'project']),
-									$author$project$QuestionEditor$decode_project),
+										['item_json', 'ability_frameworks']),
+									$elm$json$Json$Decode$list($author$project$QuestionEditor$decode_ability_framework)),
 								A2(
 									$elm_community$json_extra$Json$Decode$Extra$andMap,
 									A2(
 										$elm$json$Json$Decode$at,
 										_List_fromArray(
-											['item_json', 'preview']),
-										$author$project$QuestionEditor$decode_preview),
+											['item_json', 'licences']),
+										$elm$json$Json$Decode$list($author$project$QuestionEditor$decode_licence)),
 									A2(
 										$elm_community$json_extra$Json$Decode$Extra$andMap,
 										A2(
 											$elm$json$Json$Decode$at,
 											_List_fromArray(
-												['item_json', 'itemJSON', 'id']),
-											$elm$json$Json$Decode$int),
+												['item_json', 'move_project_url']),
+											$elm$json$Json$Decode$maybe($elm$json$Json$Decode$string)),
 										A2(
 											$elm_community$json_extra$Json$Decode$Extra$andMap,
-											A2($elm$json$Json$Decode$field, 'tab_state', $author$project$Tabber$decode_state),
-											$elm$json$Json$Decode$succeed(
-												A9(
-													$author$project$QuestionEditor$ActiveModelRecord,
-													0,
-													$Gizra$elm_debouncer$Debouncer$Messages$toDebouncer(
-														$Gizra$elm_debouncer$Debouncer$Messages$debounce(500)),
-													$Gizra$elm_debouncer$Debouncer$Messages$toDebouncer(
-														$Gizra$elm_debouncer$Debouncer$Messages$debounce(500)),
-													$author$project$FilterList$init,
-													$author$project$FilterList$init,
-													$author$project$QuestionEditor$Saved(
-														$elm$core$Result$Ok(_Utils_Tuple0)),
-													$elm$core$Maybe$Nothing,
-													$elm$core$Maybe$Nothing,
-													$author$project$Reorder$init_state)))))))))))));
+											A2(
+												$elm$json$Json$Decode$at,
+												_List_fromArray(
+													['item_json', 'transfer_ownership_url']),
+												$elm$json$Json$Decode$maybe($elm$json$Json$Decode$string)),
+											A2(
+												$elm_community$json_extra$Json$Decode$Extra$andMap,
+												A2(
+													$elm$json$Json$Decode$at,
+													_List_fromArray(
+														['item_json', 'itemJSON', 'author']),
+													$author$project$QuestionEditor$decode_user),
+												A2(
+													$elm_community$json_extra$Json$Decode$Extra$andMap,
+													A2(
+														$elm$json$Json$Decode$at,
+														_List_fromArray(
+															['item_json', 'project']),
+														$author$project$QuestionEditor$decode_project),
+													A2(
+														$elm_community$json_extra$Json$Decode$Extra$andMap,
+														A2(
+															$elm$json$Json$Decode$at,
+															_List_fromArray(
+																['item_json', 'preview']),
+															$author$project$QuestionEditor$decode_preview),
+														A2(
+															$elm_community$json_extra$Json$Decode$Extra$andMap,
+															A2(
+																$elm$json$Json$Decode$at,
+																_List_fromArray(
+																	['item_json', 'itemJSON', 'id']),
+																$elm$json$Json$Decode$int),
+															A2(
+																$elm_community$json_extra$Json$Decode$Extra$andMap,
+																A2($elm$json$Json$Decode$field, 'tab_state', $author$project$Tabber$decode_state),
+																$elm$json$Json$Decode$succeed(
+																	A9(
+																		$author$project$QuestionEditor$ActiveModelRecord,
+																		0,
+																		$Gizra$elm_debouncer$Debouncer$Messages$toDebouncer(
+																			$Gizra$elm_debouncer$Debouncer$Messages$debounce(500)),
+																		$Gizra$elm_debouncer$Debouncer$Messages$toDebouncer(
+																			$Gizra$elm_debouncer$Debouncer$Messages$debounce(500)),
+																		$author$project$FilterList$init,
+																		$author$project$FilterList$init,
+																		$author$project$QuestionEditor$Saved(
+																			$elm$core$Result$Ok(_Utils_Tuple0)),
+																		$elm$core$Maybe$Nothing,
+																		$elm$core$Maybe$Nothing,
+																		$author$project$Reorder$init_state))))))))))))))))));
 var $elm$core$Platform$Cmd$none = $elm$core$Platform$Cmd$batch(_List_Nil);
 var $author$project$QuestionEditor$nocmd = function (model) {
 	return _Utils_Tuple2(model, $elm$core$Platform$Cmd$none);
@@ -7738,6 +8722,11 @@ var $author$project$Util$delay = F2(
 			$elm$core$Basics$always(msg),
 			$elm$core$Process$sleep(t));
 	});
+var $author$project$QuestionEditor$decode_saved_ability_level = A3(
+	$elm$json$Json$Decode$map2,
+	$elm$core$Tuple$pair,
+	A2($elm$json$Json$Decode$field, 'framework', $elm$json$Json$Decode$string),
+	A2($elm$json$Json$Decode$field, 'level', $elm$json$Json$Decode$string));
 var $author$project$QuestionEditor$child_part_kinds = _List_fromArray(
 	[
 		_Utils_Tuple2('parts', $author$project$QuestionEditor$TopPart),
@@ -7900,7 +8889,36 @@ var $author$project$QuestionEditor$encode_question = function (question) {
 };
 var $author$project$QuestionEditor$numbas_version = 'finer_feedback_settings';
 var $author$project$QuestionEditor$encode_model = function (model) {
-	var eq = $author$project$QuestionEditor$encode_question(model.history.current);
+	var question = model.history.current;
+	var qvalue = function (k) {
+		return $author$project$Settings$getters.value(
+			A2($author$project$Settings$atField, k, question.settings));
+	};
+	var eq = $author$project$QuestionEditor$encode_question(question);
+	var ability_level_dict = $elm$core$Dict$fromList(
+		A2(
+			$elm$core$List$concatMap,
+			function (framework) {
+				return A2(
+					$elm$core$List$map,
+					function (level) {
+						return _Utils_Tuple2(
+							_Utils_Tuple2(framework.name, level.name),
+							level.pk);
+					},
+					framework.levels);
+			},
+			model.ability_frameworks));
+	var ability_levels = A2(
+		$elm$core$List$filterMap,
+		function (l) {
+			return A2($elm$core$Dict$get, l, ability_level_dict);
+		},
+		A3(
+			$author$project$Settings$get,
+			$elm$json$Json$Decode$list($author$project$QuestionEditor$decode_saved_ability_level),
+			_List_Nil,
+			A2($author$project$Settings$atField, 'ability_levels', question.settings)));
 	return $elm$json$Json$Encode$object(
 		_List_fromArray(
 			[
@@ -7910,7 +8928,7 @@ var $author$project$QuestionEditor$encode_model = function (model) {
 					'// Numbas version: ' + ($author$project$QuestionEditor$numbas_version + ('\u000A' + A2($elm$json$Json$Encode$encode, 0, eq))))),
 				_Utils_Tuple2(
 				'ability_levels',
-				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$string, _List_Nil)),
+				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$int, ability_levels)),
 				_Utils_Tuple2(
 				'extensions',
 				A2($elm$json$Json$Encode$list, $elm$json$Json$Encode$string, _List_Nil)),
@@ -7921,10 +8939,10 @@ var $author$project$QuestionEditor$encode_model = function (model) {
 						[
 							_Utils_Tuple2(
 							'description',
-							$elm$json$Json$Encode$string('')),
+							qvalue('description')),
 							_Utils_Tuple2(
 							'licence',
-							$elm$json$Json$Encode$string('None specified'))
+							qvalue('licence'))
 						]))),
 				_Utils_Tuple2(
 				'resources',
@@ -8576,379 +9594,6 @@ var $elm$core$Maybe$isJust = function (maybe) {
 	}
 };
 var $elm$core$Platform$sendToSelf = _Platform_sendToSelf;
-var $elm$core$Dict$getMin = function (dict) {
-	getMin:
-	while (true) {
-		if ((dict.$ === 'RBNode_elm_builtin') && (dict.d.$ === 'RBNode_elm_builtin')) {
-			var left = dict.d;
-			var $temp$dict = left;
-			dict = $temp$dict;
-			continue getMin;
-		} else {
-			return dict;
-		}
-	}
-};
-var $elm$core$Dict$moveRedLeft = function (dict) {
-	if (((dict.$ === 'RBNode_elm_builtin') && (dict.d.$ === 'RBNode_elm_builtin')) && (dict.e.$ === 'RBNode_elm_builtin')) {
-		if ((dict.e.d.$ === 'RBNode_elm_builtin') && (dict.e.d.a.$ === 'Red')) {
-			var clr = dict.a;
-			var k = dict.b;
-			var v = dict.c;
-			var _v1 = dict.d;
-			var lClr = _v1.a;
-			var lK = _v1.b;
-			var lV = _v1.c;
-			var lLeft = _v1.d;
-			var lRight = _v1.e;
-			var _v2 = dict.e;
-			var rClr = _v2.a;
-			var rK = _v2.b;
-			var rV = _v2.c;
-			var rLeft = _v2.d;
-			var _v3 = rLeft.a;
-			var rlK = rLeft.b;
-			var rlV = rLeft.c;
-			var rlL = rLeft.d;
-			var rlR = rLeft.e;
-			var rRight = _v2.e;
-			return A5(
-				$elm$core$Dict$RBNode_elm_builtin,
-				$elm$core$Dict$Red,
-				rlK,
-				rlV,
-				A5(
-					$elm$core$Dict$RBNode_elm_builtin,
-					$elm$core$Dict$Black,
-					k,
-					v,
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
-					rlL),
-				A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Black, rK, rV, rlR, rRight));
-		} else {
-			var clr = dict.a;
-			var k = dict.b;
-			var v = dict.c;
-			var _v4 = dict.d;
-			var lClr = _v4.a;
-			var lK = _v4.b;
-			var lV = _v4.c;
-			var lLeft = _v4.d;
-			var lRight = _v4.e;
-			var _v5 = dict.e;
-			var rClr = _v5.a;
-			var rK = _v5.b;
-			var rV = _v5.c;
-			var rLeft = _v5.d;
-			var rRight = _v5.e;
-			if (clr.$ === 'Black') {
-				return A5(
-					$elm$core$Dict$RBNode_elm_builtin,
-					$elm$core$Dict$Black,
-					k,
-					v,
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight));
-			} else {
-				return A5(
-					$elm$core$Dict$RBNode_elm_builtin,
-					$elm$core$Dict$Black,
-					k,
-					v,
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight));
-			}
-		}
-	} else {
-		return dict;
-	}
-};
-var $elm$core$Dict$moveRedRight = function (dict) {
-	if (((dict.$ === 'RBNode_elm_builtin') && (dict.d.$ === 'RBNode_elm_builtin')) && (dict.e.$ === 'RBNode_elm_builtin')) {
-		if ((dict.d.d.$ === 'RBNode_elm_builtin') && (dict.d.d.a.$ === 'Red')) {
-			var clr = dict.a;
-			var k = dict.b;
-			var v = dict.c;
-			var _v1 = dict.d;
-			var lClr = _v1.a;
-			var lK = _v1.b;
-			var lV = _v1.c;
-			var _v2 = _v1.d;
-			var _v3 = _v2.a;
-			var llK = _v2.b;
-			var llV = _v2.c;
-			var llLeft = _v2.d;
-			var llRight = _v2.e;
-			var lRight = _v1.e;
-			var _v4 = dict.e;
-			var rClr = _v4.a;
-			var rK = _v4.b;
-			var rV = _v4.c;
-			var rLeft = _v4.d;
-			var rRight = _v4.e;
-			return A5(
-				$elm$core$Dict$RBNode_elm_builtin,
-				$elm$core$Dict$Red,
-				lK,
-				lV,
-				A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Black, llK, llV, llLeft, llRight),
-				A5(
-					$elm$core$Dict$RBNode_elm_builtin,
-					$elm$core$Dict$Black,
-					k,
-					v,
-					lRight,
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight)));
-		} else {
-			var clr = dict.a;
-			var k = dict.b;
-			var v = dict.c;
-			var _v5 = dict.d;
-			var lClr = _v5.a;
-			var lK = _v5.b;
-			var lV = _v5.c;
-			var lLeft = _v5.d;
-			var lRight = _v5.e;
-			var _v6 = dict.e;
-			var rClr = _v6.a;
-			var rK = _v6.b;
-			var rV = _v6.c;
-			var rLeft = _v6.d;
-			var rRight = _v6.e;
-			if (clr.$ === 'Black') {
-				return A5(
-					$elm$core$Dict$RBNode_elm_builtin,
-					$elm$core$Dict$Black,
-					k,
-					v,
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight));
-			} else {
-				return A5(
-					$elm$core$Dict$RBNode_elm_builtin,
-					$elm$core$Dict$Black,
-					k,
-					v,
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, lK, lV, lLeft, lRight),
-					A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, rK, rV, rLeft, rRight));
-			}
-		}
-	} else {
-		return dict;
-	}
-};
-var $elm$core$Dict$removeHelpPrepEQGT = F7(
-	function (targetKey, dict, color, key, value, left, right) {
-		if ((left.$ === 'RBNode_elm_builtin') && (left.a.$ === 'Red')) {
-			var _v1 = left.a;
-			var lK = left.b;
-			var lV = left.c;
-			var lLeft = left.d;
-			var lRight = left.e;
-			return A5(
-				$elm$core$Dict$RBNode_elm_builtin,
-				color,
-				lK,
-				lV,
-				lLeft,
-				A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Red, key, value, lRight, right));
-		} else {
-			_v2$2:
-			while (true) {
-				if ((right.$ === 'RBNode_elm_builtin') && (right.a.$ === 'Black')) {
-					if (right.d.$ === 'RBNode_elm_builtin') {
-						if (right.d.a.$ === 'Black') {
-							var _v3 = right.a;
-							var _v4 = right.d;
-							var _v5 = _v4.a;
-							return $elm$core$Dict$moveRedRight(dict);
-						} else {
-							break _v2$2;
-						}
-					} else {
-						var _v6 = right.a;
-						var _v7 = right.d;
-						return $elm$core$Dict$moveRedRight(dict);
-					}
-				} else {
-					break _v2$2;
-				}
-			}
-			return dict;
-		}
-	});
-var $elm$core$Dict$removeMin = function (dict) {
-	if ((dict.$ === 'RBNode_elm_builtin') && (dict.d.$ === 'RBNode_elm_builtin')) {
-		var color = dict.a;
-		var key = dict.b;
-		var value = dict.c;
-		var left = dict.d;
-		var lColor = left.a;
-		var lLeft = left.d;
-		var right = dict.e;
-		if (lColor.$ === 'Black') {
-			if ((lLeft.$ === 'RBNode_elm_builtin') && (lLeft.a.$ === 'Red')) {
-				var _v3 = lLeft.a;
-				return A5(
-					$elm$core$Dict$RBNode_elm_builtin,
-					color,
-					key,
-					value,
-					$elm$core$Dict$removeMin(left),
-					right);
-			} else {
-				var _v4 = $elm$core$Dict$moveRedLeft(dict);
-				if (_v4.$ === 'RBNode_elm_builtin') {
-					var nColor = _v4.a;
-					var nKey = _v4.b;
-					var nValue = _v4.c;
-					var nLeft = _v4.d;
-					var nRight = _v4.e;
-					return A5(
-						$elm$core$Dict$balance,
-						nColor,
-						nKey,
-						nValue,
-						$elm$core$Dict$removeMin(nLeft),
-						nRight);
-				} else {
-					return $elm$core$Dict$RBEmpty_elm_builtin;
-				}
-			}
-		} else {
-			return A5(
-				$elm$core$Dict$RBNode_elm_builtin,
-				color,
-				key,
-				value,
-				$elm$core$Dict$removeMin(left),
-				right);
-		}
-	} else {
-		return $elm$core$Dict$RBEmpty_elm_builtin;
-	}
-};
-var $elm$core$Dict$removeHelp = F2(
-	function (targetKey, dict) {
-		if (dict.$ === 'RBEmpty_elm_builtin') {
-			return $elm$core$Dict$RBEmpty_elm_builtin;
-		} else {
-			var color = dict.a;
-			var key = dict.b;
-			var value = dict.c;
-			var left = dict.d;
-			var right = dict.e;
-			if (_Utils_cmp(targetKey, key) < 0) {
-				if ((left.$ === 'RBNode_elm_builtin') && (left.a.$ === 'Black')) {
-					var _v4 = left.a;
-					var lLeft = left.d;
-					if ((lLeft.$ === 'RBNode_elm_builtin') && (lLeft.a.$ === 'Red')) {
-						var _v6 = lLeft.a;
-						return A5(
-							$elm$core$Dict$RBNode_elm_builtin,
-							color,
-							key,
-							value,
-							A2($elm$core$Dict$removeHelp, targetKey, left),
-							right);
-					} else {
-						var _v7 = $elm$core$Dict$moveRedLeft(dict);
-						if (_v7.$ === 'RBNode_elm_builtin') {
-							var nColor = _v7.a;
-							var nKey = _v7.b;
-							var nValue = _v7.c;
-							var nLeft = _v7.d;
-							var nRight = _v7.e;
-							return A5(
-								$elm$core$Dict$balance,
-								nColor,
-								nKey,
-								nValue,
-								A2($elm$core$Dict$removeHelp, targetKey, nLeft),
-								nRight);
-						} else {
-							return $elm$core$Dict$RBEmpty_elm_builtin;
-						}
-					}
-				} else {
-					return A5(
-						$elm$core$Dict$RBNode_elm_builtin,
-						color,
-						key,
-						value,
-						A2($elm$core$Dict$removeHelp, targetKey, left),
-						right);
-				}
-			} else {
-				return A2(
-					$elm$core$Dict$removeHelpEQGT,
-					targetKey,
-					A7($elm$core$Dict$removeHelpPrepEQGT, targetKey, dict, color, key, value, left, right));
-			}
-		}
-	});
-var $elm$core$Dict$removeHelpEQGT = F2(
-	function (targetKey, dict) {
-		if (dict.$ === 'RBNode_elm_builtin') {
-			var color = dict.a;
-			var key = dict.b;
-			var value = dict.c;
-			var left = dict.d;
-			var right = dict.e;
-			if (_Utils_eq(targetKey, key)) {
-				var _v1 = $elm$core$Dict$getMin(right);
-				if (_v1.$ === 'RBNode_elm_builtin') {
-					var minKey = _v1.b;
-					var minValue = _v1.c;
-					return A5(
-						$elm$core$Dict$balance,
-						color,
-						minKey,
-						minValue,
-						left,
-						$elm$core$Dict$removeMin(right));
-				} else {
-					return $elm$core$Dict$RBEmpty_elm_builtin;
-				}
-			} else {
-				return A5(
-					$elm$core$Dict$balance,
-					color,
-					key,
-					value,
-					left,
-					A2($elm$core$Dict$removeHelp, targetKey, right));
-			}
-		} else {
-			return $elm$core$Dict$RBEmpty_elm_builtin;
-		}
-	});
-var $elm$core$Dict$remove = F2(
-	function (key, dict) {
-		var _v0 = A2($elm$core$Dict$removeHelp, key, dict);
-		if ((_v0.$ === 'RBNode_elm_builtin') && (_v0.a.$ === 'Red')) {
-			var _v1 = _v0.a;
-			var k = _v0.b;
-			var v = _v0.c;
-			var l = _v0.d;
-			var r = _v0.e;
-			return A5($elm$core$Dict$RBNode_elm_builtin, $elm$core$Dict$Black, k, v, l, r);
-		} else {
-			var x = _v0;
-			return x;
-		}
-	});
-var $elm$core$Dict$update = F3(
-	function (targetKey, alter, dictionary) {
-		var _v0 = alter(
-			A2($elm$core$Dict$get, targetKey, dictionary));
-		if (_v0.$ === 'Just') {
-			var value = _v0.a;
-			return A3($elm$core$Dict$insert, targetKey, value, dictionary);
-		} else {
-			return A2($elm$core$Dict$remove, targetKey, dictionary);
-		}
-	});
 var $elm$http$Http$expectBytesResponse = F2(
 	function (toMsg, toResult) {
 		return A3(
@@ -9288,36 +9933,6 @@ var $elm$core$List$partition = F2(
 			step,
 			_Utils_Tuple2(_List_Nil, _List_Nil),
 			list);
-	});
-var $elm$core$List$any = F2(
-	function (isOkay, list) {
-		any:
-		while (true) {
-			if (!list.b) {
-				return false;
-			} else {
-				var x = list.a;
-				var xs = list.b;
-				if (isOkay(x)) {
-					return true;
-				} else {
-					var $temp$isOkay = isOkay,
-						$temp$list = xs;
-					isOkay = $temp$isOkay;
-					list = $temp$list;
-					continue any;
-				}
-			}
-		}
-	});
-var $elm$core$List$member = F2(
-	function (x, xs) {
-		return A2(
-			$elm$core$List$any,
-			function (a) {
-				return _Utils_eq(a, x);
-			},
-			xs);
 	});
 var $elm_community$list_extra$List$Extra$uniqueHelp = F4(
 	function (f, existing, remaining, accumulator) {
@@ -9660,27 +10275,6 @@ var $elm$core$Task$attempt = F2(
 						task))));
 	});
 var $elm$browser$Browser$Dom$focus = _Browser_call('focus');
-var $elm$core$List$drop = F2(
-	function (n, list) {
-		drop:
-		while (true) {
-			if (n <= 0) {
-				return list;
-			} else {
-				if (!list.b) {
-					return list;
-				} else {
-					var x = list.a;
-					var xs = list.b;
-					var $temp$n = n - 1,
-						$temp$list = xs;
-					n = $temp$n;
-					list = $temp$list;
-					continue drop;
-				}
-			}
-		}
-	});
 var $elm_community$list_extra$List$Extra$getAt = F2(
 	function (idx, xs) {
 		return (idx < 0) ? $elm$core$Maybe$Nothing : $elm$core$List$head(
@@ -9898,152 +10492,6 @@ var $author$project$Reorder$move_to_end = F2(
 				$author$project$Reorder$move_to_start,
 				A2($author$project$Reorder$revert_index, i, l),
 				$author$project$Reorder$nested_reverse(l)));
-	});
-var $elm$core$List$takeReverse = F3(
-	function (n, list, kept) {
-		takeReverse:
-		while (true) {
-			if (n <= 0) {
-				return kept;
-			} else {
-				if (!list.b) {
-					return kept;
-				} else {
-					var x = list.a;
-					var xs = list.b;
-					var $temp$n = n - 1,
-						$temp$list = xs,
-						$temp$kept = A2($elm$core$List$cons, x, kept);
-					n = $temp$n;
-					list = $temp$list;
-					kept = $temp$kept;
-					continue takeReverse;
-				}
-			}
-		}
-	});
-var $elm$core$List$takeTailRec = F2(
-	function (n, list) {
-		return $elm$core$List$reverse(
-			A3($elm$core$List$takeReverse, n, list, _List_Nil));
-	});
-var $elm$core$List$takeFast = F3(
-	function (ctr, n, list) {
-		if (n <= 0) {
-			return _List_Nil;
-		} else {
-			var _v0 = _Utils_Tuple2(n, list);
-			_v0$1:
-			while (true) {
-				_v0$5:
-				while (true) {
-					if (!_v0.b.b) {
-						return list;
-					} else {
-						if (_v0.b.b.b) {
-							switch (_v0.a) {
-								case 1:
-									break _v0$1;
-								case 2:
-									var _v2 = _v0.b;
-									var x = _v2.a;
-									var _v3 = _v2.b;
-									var y = _v3.a;
-									return _List_fromArray(
-										[x, y]);
-								case 3:
-									if (_v0.b.b.b.b) {
-										var _v4 = _v0.b;
-										var x = _v4.a;
-										var _v5 = _v4.b;
-										var y = _v5.a;
-										var _v6 = _v5.b;
-										var z = _v6.a;
-										return _List_fromArray(
-											[x, y, z]);
-									} else {
-										break _v0$5;
-									}
-								default:
-									if (_v0.b.b.b.b && _v0.b.b.b.b.b) {
-										var _v7 = _v0.b;
-										var x = _v7.a;
-										var _v8 = _v7.b;
-										var y = _v8.a;
-										var _v9 = _v8.b;
-										var z = _v9.a;
-										var _v10 = _v9.b;
-										var w = _v10.a;
-										var tl = _v10.b;
-										return (ctr > 1000) ? A2(
-											$elm$core$List$cons,
-											x,
-											A2(
-												$elm$core$List$cons,
-												y,
-												A2(
-													$elm$core$List$cons,
-													z,
-													A2(
-														$elm$core$List$cons,
-														w,
-														A2($elm$core$List$takeTailRec, n - 4, tl))))) : A2(
-											$elm$core$List$cons,
-											x,
-											A2(
-												$elm$core$List$cons,
-												y,
-												A2(
-													$elm$core$List$cons,
-													z,
-													A2(
-														$elm$core$List$cons,
-														w,
-														A3($elm$core$List$takeFast, ctr + 1, n - 4, tl)))));
-									} else {
-										break _v0$5;
-									}
-							}
-						} else {
-							if (_v0.a === 1) {
-								break _v0$1;
-							} else {
-								break _v0$5;
-							}
-						}
-					}
-				}
-				return list;
-			}
-			var _v1 = _v0.b;
-			var x = _v1.a;
-			return _List_fromArray(
-				[x]);
-		}
-	});
-var $elm$core$List$take = F2(
-	function (n, list) {
-		return A3($elm$core$List$takeFast, 0, n, list);
-	});
-var $elm_community$list_extra$List$Extra$updateAt = F3(
-	function (index, fn, list) {
-		if (index < 0) {
-			return list;
-		} else {
-			var tail = A2($elm$core$List$drop, index, list);
-			if (tail.b) {
-				var x = tail.a;
-				var xs = tail.b;
-				return _Utils_ap(
-					A2($elm$core$List$take, index, list),
-					A2(
-						$elm$core$List$cons,
-						fn(x),
-						xs));
-			} else {
-				return list;
-			}
-		}
 	});
 var $author$project$Reorder$move_to_group = F4(
 	function (gi, destination, i, l) {
@@ -10514,9 +10962,7 @@ var $author$project$Settings$address_to_string = A2(
 	$elm$core$List$map($author$project$Settings$address_item_to_string),
 	$elm$core$String$join('.'));
 var $author$project$QuestionEditor$blank_variable = {automatically_created: false, computed: $author$project$Settings$empty, id: 0, locked: false, references: _List_Nil, settings: $author$project$Settings$empty, template: 'anything', value: $elm$core$Maybe$Nothing};
-var $author$project$Settings$Index = function (a) {
-	return {$: 'Index', a: a};
-};
+var $author$project$QuestionEditor$close_modal = _Platform_outgoingPort('close_modal', $elm$json$Json$Encode$string);
 var $author$project$Settings$decode_address = $elm$json$Json$Decode$list(
 	$elm$json$Json$Decode$oneOf(
 		_List_fromArray(
@@ -10939,6 +11385,96 @@ var $author$project$QuestionEditor$content_property = F2(
 						]))
 				]));
 	});
+var $elm$html$Html$Attributes$for = $elm$html$Html$Attributes$stringProperty('htmlFor');
+var $elm$html$Html$label = _VirtualDom_node('label');
+var $elm$html$Html$li = _VirtualDom_node('li');
+var $elm$html$Html$Attributes$name = $elm$html$Html$Attributes$stringProperty('name');
+var $elm$core$Set$remove = F2(
+	function (key, _v0) {
+		var dict = _v0.a;
+		return $elm$core$Set$Set_elm_builtin(
+			A2($elm$core$Dict$remove, key, dict));
+	});
+var $elm$html$Html$ul = _VirtualDom_node('ul');
+var $author$project$QuestionEditor$custom_multi_select_property = F6(
+	function (value_toString, decode_value, encode_value, choices, ui, o) {
+		var chosen = A3(
+			$author$project$Settings$get,
+			A2(
+				$elm$json$Json$Decode$map,
+				$elm$core$Set$fromList,
+				$elm$json$Json$Decode$list(decode_value)),
+			$elm$core$Set$empty,
+			o.settings);
+		var check = F2(
+			function (choice, checked) {
+				var nchosen = A2(
+					checked ? $elm$core$Set$insert : $elm$core$Set$remove,
+					choice.value,
+					chosen);
+				return A2($author$project$Settings$setters, o.settings, o.setter).value(
+					A2(
+						$elm$json$Json$Encode$list,
+						encode_value,
+						$elm$core$Set$toList(nchosen)));
+			});
+		return A2(
+			$author$project$QuestionEditor$property_field,
+			o,
+			_List_fromArray(
+				[
+					A2(
+					$elm$html$Html$ul,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$class('list-unstyled multi-select')
+						]),
+					A2(
+						$elm$core$List$indexedMap,
+						F2(
+							function (i, choice) {
+								var id = o.id + ('-choice-' + $author$project$Util$fi(i));
+								return A2(
+									$elm$html$Html$li,
+									_List_Nil,
+									_List_fromArray(
+										[
+											A2(
+											$elm$html$Html$input,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$type_('checkbox'),
+													$elm$html$Html$Attributes$name(
+													value_toString(choice.value)),
+													$elm$html$Html$Attributes$checked(
+													A2($elm$core$Set$member, choice.value, chosen)),
+													$elm$html$Html$Events$onCheck(
+													check(choice)),
+													$elm$html$Html$Attributes$id(id)
+												]),
+											_List_Nil),
+											$elm$html$Html$text(' '),
+											A2(
+											$elm$html$Html$label,
+											_List_fromArray(
+												[
+													$elm$html$Html$Attributes$for(id)
+												]),
+											_List_fromArray(
+												[
+													$elm$html$Html$text(choice.label)
+												])),
+											$elm$html$Html$text(' '),
+											ui.inline_help_block(
+											_List_fromArray(
+												[
+													$elm$html$Html$text(choice.description)
+												]))
+										]));
+							}),
+						choices))
+				]));
+	});
 var $elm$html$Html$option = _VirtualDom_node('option');
 var $elm$html$Html$select = _VirtualDom_node('select');
 var $elm$html$Html$Attributes$selected = $elm$html$Html$Attributes$boolProperty('selected');
@@ -11004,6 +11540,7 @@ var $author$project$QuestionEditor$custom_text_property = F3(
 					_List_Nil)
 				]));
 	});
+var $elm$html$Html$dd = _VirtualDom_node('dd');
 var $author$project$QuestionEditor$dependencies_of = A2(
 	$elm$core$Basics$composeR,
 	function ($) {
@@ -11035,6 +11572,7 @@ var $elm$core$Set$diff = F2(
 			A2($elm$core$Dict$diff, dict1, dict2));
 	});
 var $elm$html$Html$Attributes$disabled = $elm$html$Html$Attributes$boolProperty('disabled');
+var $elm$html$Html$dl = _VirtualDom_node('dl');
 var $author$project$Reorder$drag_classes = F2(
 	function (_v0, target) {
 		var state = _v0.a;
@@ -11258,6 +11796,7 @@ var $author$project$Reorder$drop_attributes = function (target) {
 				$author$project$Reorder$final_msg($author$project$Reorder$Drop)))
 		]);
 };
+var $elm$html$Html$dt = _VirtualDom_node('dt');
 var $elm$html$Html$em = _VirtualDom_node('em');
 var $author$project$QuestionEditor$empty_part_container = $author$project$QuestionEditor$PartContainer(
 	{alternatives: _List_Nil, gaps: _List_Nil, parts: _List_Nil, steps: _List_Nil});
@@ -11409,10 +11948,45 @@ var $elm_community$list_extra$List$Extra$find = F2(
 			}
 		}
 	});
-var $elm$html$Html$Attributes$for = $elm$html$Html$Attributes$stringProperty('htmlFor');
 var $elm$html$Html$form = _VirtualDom_node('form');
 var $elm$core$Basics$ge = _Utils_ge;
 var $author$project$FilterList$get_query = $elm$core$Basics$identity;
+var $elm$html$Html$legend = _VirtualDom_node('legend');
+var $author$project$QuestionEditor$grouped_fields = F2(
+	function (options, fields) {
+		return {
+			options: options,
+			view: _List_fromArray(
+				[
+					A2(
+					$elm$html$Html$fieldset,
+					_List_fromArray(
+						[
+							$elm$html$Html$Attributes$id(options.id)
+						]),
+					$elm$core$List$concat(
+						_List_fromArray(
+							[
+								_List_fromArray(
+								[
+									A2(
+									$elm$html$Html$legend,
+									_List_Nil,
+									_List_fromArray(
+										[
+											$elm$html$Html$text(options.label)
+										]))
+								]),
+								A2(
+								$elm$core$List$concatMap,
+								function ($) {
+									return $.view;
+								},
+								fields)
+							])))
+				])
+		};
+	});
 var $elm$html$Html$h2 = _VirtualDom_node('h2');
 var $elm$html$Html$h3 = _VirtualDom_node('h3');
 var $elm$html$Html$h4 = _VirtualDom_node('h4');
@@ -11591,7 +12165,6 @@ var $author$project$Ui$jme_value = function (o) {
 			]),
 		_List_Nil);
 };
-var $elm$html$Html$label = _VirtualDom_node('label');
 var $author$project$QuestionEditor$labelled_field = F3(
 	function (ui, o, make_input) {
 		var field = A2(make_input, ui, o);
@@ -11661,8 +12234,6 @@ var $author$project$QuestionEditor$latex_property = F2(
 				view: _Utils_ap(text_field.view, preview)
 			});
 	});
-var $elm$html$Html$legend = _VirtualDom_node('legend');
-var $elm$html$Html$li = _VirtualDom_node('li');
 var $elm$virtual_dom$VirtualDom$map = _VirtualDom_map;
 var $elm$html$Html$map = $elm$virtual_dom$VirtualDom$map;
 var $elm$virtual_dom$VirtualDom$mapAttribute = _VirtualDom_mapAttribute;
@@ -11675,100 +12246,7 @@ var $author$project$QuestionEditor$map_property_field = F2(
 				view: fn(field.view)
 			});
 	});
-var $elm$json$Json$Decode$maybe = function (decoder) {
-	return $elm$json$Json$Decode$oneOf(
-		_List_fromArray(
-			[
-				A2($elm$json$Json$Decode$map, $elm$core$Maybe$Just, decoder),
-				$elm$json$Json$Decode$succeed($elm$core$Maybe$Nothing)
-			]));
-};
-var $elm$html$Html$Attributes$name = $elm$html$Html$Attributes$stringProperty('name');
-var $elm$core$Set$remove = F2(
-	function (key, _v0) {
-		var dict = _v0.a;
-		return $elm$core$Set$Set_elm_builtin(
-			A2($elm$core$Dict$remove, key, dict));
-	});
-var $elm$html$Html$ul = _VirtualDom_node('ul');
-var $author$project$QuestionEditor$multi_select_property = F3(
-	function (choices, ui, o) {
-		var chosen = A3(
-			$author$project$Settings$get,
-			A2(
-				$elm$json$Json$Decode$map,
-				$elm$core$Set$fromList,
-				$elm$json$Json$Decode$list($elm$json$Json$Decode$string)),
-			$elm$core$Set$empty,
-			o.settings);
-		var check = F2(
-			function (choice, checked) {
-				var nchosen = A2(
-					checked ? $elm$core$Set$insert : $elm$core$Set$remove,
-					choice.value,
-					chosen);
-				return A2($author$project$Settings$setters, o.settings, o.setter).value(
-					A2(
-						$elm$json$Json$Encode$list,
-						$elm$json$Json$Encode$string,
-						$elm$core$Set$toList(nchosen)));
-			});
-		return A2(
-			$author$project$QuestionEditor$property_field,
-			o,
-			_List_fromArray(
-				[
-					A2(
-					$elm$html$Html$ul,
-					_List_fromArray(
-						[
-							$elm$html$Html$Attributes$class('list-unstyled multi-select')
-						]),
-					A2(
-						$elm$core$List$indexedMap,
-						F2(
-							function (i, choice) {
-								var id = o.id + ('-choice-' + $author$project$Util$fi(i));
-								return A2(
-									$elm$html$Html$li,
-									_List_Nil,
-									_List_fromArray(
-										[
-											A2(
-											$elm$html$Html$input,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$type_('checkbox'),
-													$elm$html$Html$Attributes$name(choice.value),
-													$elm$html$Html$Attributes$checked(
-													A2($elm$core$Set$member, choice.value, chosen)),
-													$elm$html$Html$Events$onCheck(
-													check(choice)),
-													$elm$html$Html$Attributes$id(id)
-												]),
-											_List_Nil),
-											$elm$html$Html$text(' '),
-											A2(
-											$elm$html$Html$label,
-											_List_fromArray(
-												[
-													$elm$html$Html$Attributes$for(id)
-												]),
-											_List_fromArray(
-												[
-													$elm$html$Html$text(choice.label)
-												])),
-											$elm$html$Html$text(' '),
-											ui.inline_help_block(
-											_List_fromArray(
-												[
-													$elm$html$Html$text(choice.description)
-												]))
-										]));
-							}),
-						choices))
-				]));
-	});
+var $author$project$QuestionEditor$multi_select_property = A3($author$project$QuestionEditor$custom_multi_select_property, $elm$core$Basics$identity, $elm$json$Json$Decode$string, $elm$json$Json$Encode$string);
 var $elm$html$Html$nav = _VirtualDom_node('nav');
 var $elm$virtual_dom$VirtualDom$keyedNode = function (tag) {
 	return _VirtualDom_keyedNode(
@@ -12037,201 +12515,6 @@ var $author$project$QuestionEditor$select_or_custom_property = F5(
 				]));
 	});
 var $author$project$QuestionEditor$select_property = $author$project$QuestionEditor$custom_select_property(_List_Nil);
-var $elm$core$List$repeatHelp = F3(
-	function (result, n, value) {
-		repeatHelp:
-		while (true) {
-			if (n <= 0) {
-				return result;
-			} else {
-				var $temp$result = A2($elm$core$List$cons, value, result),
-					$temp$n = n - 1,
-					$temp$value = value;
-				result = $temp$result;
-				n = $temp$n;
-				value = $temp$value;
-				continue repeatHelp;
-			}
-		}
-	});
-var $elm$core$List$repeat = F2(
-	function (n, value) {
-		return A3($elm$core$List$repeatHelp, _List_Nil, n, value);
-	});
-var $author$project$Settings$force_updateAt = F4(
-	function (i, fn, _default, l) {
-		var nl = _Utils_ap(
-			l,
-			A2(
-				$elm$core$List$repeat,
-				(i + 1) - $elm$core$List$length(l),
-				_default));
-		return A3($elm_community$list_extra$List$Extra$updateAt, i, fn, nl);
-	});
-var $author$project$Settings$setAt = F3(
-	function (at_, v, settings) {
-		var setValue = F2(
-			function (aa, ss) {
-				setValue:
-				while (true) {
-					if (!aa.b) {
-						return v;
-					} else {
-						switch (aa.a.$) {
-							case 'Index':
-								var i = aa.a.a;
-								var rest = aa.b;
-								return A2(
-									$elm$json$Json$Encode$list,
-									$elm$core$Basics$identity,
-									A4(
-										$author$project$Settings$force_updateAt,
-										i,
-										setValue(rest),
-										$elm$json$Json$Encode$null,
-										A2(
-											$elm$core$Result$withDefault,
-											_List_Nil,
-											A2(
-												$elm$json$Json$Decode$decodeValue,
-												$elm$json$Json$Decode$list($elm$json$Json$Decode$value),
-												ss))));
-							case 'Field':
-								var k = aa.a.a;
-								var rest = aa.b;
-								return A3(
-									$elm$json$Json$Encode$dict,
-									$elm$core$Basics$identity,
-									$elm$core$Basics$identity,
-									A3(
-										$elm$core$Dict$update,
-										k,
-										A2(
-											$elm$core$Basics$composeR,
-											$elm$core$Maybe$withDefault(
-												$elm$json$Json$Encode$object(_List_Nil)),
-											A2(
-												$elm$core$Basics$composeR,
-												setValue(rest),
-												$elm$core$Maybe$Just)),
-										A2(
-											$elm$core$Result$withDefault,
-											$elm$core$Dict$fromList(_List_Nil),
-											A2(
-												$elm$json$Json$Decode$decodeValue,
-												$elm$json$Json$Decode$dict($elm$json$Json$Decode$value),
-												ss))));
-							case 'Key':
-								if (!aa.b.b) {
-									var k = aa.a.a;
-									var nk = A2(
-										$elm$core$Result$withDefault,
-										k,
-										A2($elm$json$Json$Decode$decodeValue, $elm$json$Json$Decode$string, v));
-									return A3(
-										$elm$json$Json$Encode$dict,
-										$elm$core$Basics$identity,
-										$elm$core$Basics$identity,
-										$elm$core$Dict$fromList(
-											A2(
-												$elm$core$List$map,
-												function (_v1) {
-													var k2 = _v1.a;
-													var v2 = _v1.b;
-													return _Utils_Tuple2(
-														_Utils_eq(k2, k) ? nk : k2,
-														v2);
-												},
-												function (l) {
-													return A2(
-														$elm$core$List$member,
-														k,
-														A2($elm$core$List$map, $elm$core$Tuple$first, l)) ? l : _Utils_ap(
-														l,
-														_List_fromArray(
-															[
-																_Utils_Tuple2(k, $elm$json$Json$Encode$null)
-															]));
-												}(
-													$elm$core$Dict$toList(
-														A2(
-															$elm$core$Result$withDefault,
-															$elm$core$Dict$fromList(_List_Nil),
-															A2(
-																$elm$json$Json$Decode$decodeValue,
-																$elm$json$Json$Decode$dict($elm$json$Json$Decode$value),
-																ss)))))));
-								} else {
-									var k = aa.a.a;
-									var rest = aa.b;
-									return A3(
-										$elm$json$Json$Encode$dict,
-										$elm$core$Basics$identity,
-										$elm$core$Basics$identity,
-										A3(
-											$elm$core$Dict$update,
-											k,
-											A2(
-												$elm$core$Basics$composeR,
-												$elm$core$Maybe$withDefault(
-													$elm$json$Json$Encode$object(_List_Nil)),
-												A2(
-													$elm$core$Basics$composeR,
-													setValue(rest),
-													$elm$core$Maybe$Just)),
-											A2(
-												$elm$core$Result$withDefault,
-												$elm$core$Dict$fromList(_List_Nil),
-												A2(
-													$elm$json$Json$Decode$decodeValue,
-													$elm$json$Json$Decode$dict($elm$json$Json$Decode$value),
-													ss))));
-								}
-							default:
-								var _v2 = aa.a;
-								var prop = _v2.a;
-								var _default = _v2.b;
-								var rest = aa.b;
-								var i = A2(
-									$elm$core$Result$withDefault,
-									0,
-									A2(
-										$elm$json$Json$Decode$decodeValue,
-										$author$project$Settings$decode_index_where(prop),
-										ss));
-								var nss = A2(
-									$elm$json$Json$Encode$list,
-									$elm$core$Basics$identity,
-									A4(
-										$author$project$Settings$force_updateAt,
-										i,
-										$elm$core$Basics$identity,
-										_default,
-										A2(
-											$elm$core$Result$withDefault,
-											_List_Nil,
-											A2(
-												$elm$json$Json$Decode$decodeValue,
-												$elm$json$Json$Decode$list($elm$json$Json$Decode$value),
-												ss))));
-								var $temp$aa = A2(
-									$elm$core$List$cons,
-									$author$project$Settings$Index(i),
-									rest),
-									$temp$ss = nss;
-								aa = $temp$aa;
-								ss = $temp$ss;
-								continue setValue;
-						}
-					}
-				}
-			});
-		return _Utils_update(
-			settings,
-			{
-				value: A2(setValue, at_, settings.value)
-			});
-	});
 var $author$project$Settings$setList = F3(
 	function (msg, encode, settings) {
 		return A3(
@@ -12269,6 +12552,15 @@ var $elm$core$List$sortBy = _List_sortBy;
 var $elm$core$List$sort = function (xs) {
 	return A2($elm$core$List$sortBy, $elm$core$Basics$identity, xs);
 };
+var $elm_community$list_extra$List$Extra$dropWhileRight = function (p) {
+	return A2(
+		$elm$core$List$foldr,
+		F2(
+			function (x, xs) {
+				return (p(x) && $elm$core$List$isEmpty(xs)) ? _List_Nil : A2($elm$core$List$cons, x, xs);
+			}),
+		_List_Nil);
+};
 var $elm_community$list_extra$List$Extra$setAt = F2(
 	function (index, value) {
 		return A2(
@@ -12278,11 +12570,14 @@ var $elm_community$list_extra$List$Extra$setAt = F2(
 	});
 var $author$project$QuestionEditor$string_list_property = F2(
 	function (ui, options) {
-		var stored_values = A3(
-			$author$project$Settings$get,
-			$elm$json$Json$Decode$list($elm$json$Json$Decode$string),
-			_List_Nil,
-			options.settings);
+		var stored_values = A2(
+			$elm_community$list_extra$List$Extra$dropWhileRight,
+			$elm$core$Basics$eq(''),
+			A3(
+				$author$project$Settings$get,
+				$elm$json$Json$Decode$list($elm$json$Json$Decode$string),
+				_List_Nil,
+				options.settings));
 		var last_thing = A2(
 			$elm$core$Maybe$withDefault,
 			'',
@@ -12952,7 +13247,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 					[$elm$json$Json$Encode$null])));
 		return {
 			attributes: _List_Nil,
-			contents: function (_v87) {
+			contents: function (_v90) {
 				return $elm$core$List$concat(
 					_List_fromArray(
 						[
@@ -13102,8 +13397,8 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 		};
 	}();
 	var top_parts = function () {
-		var _v86 = question.parts;
-		var parts = _v86.a;
+		var _v89 = question.parts;
+		var parts = _v89.a;
 		return A2(
 			$elm$core$List$indexedMap,
 			F2(
@@ -13177,7 +13472,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 			$author$project$QuestionEditor$content_property);
 		return {
 			attributes: _List_Nil,
-			contents: function (_v85) {
+			contents: function (_v88) {
 				return _List_fromArray(
 					[
 						A2($elm$html$Html$fieldset, _List_Nil, statement_field.view)
@@ -13204,128 +13499,357 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 			$elm$json$Json$Decode$list($elm$json$Json$Decode$string),
 			_List_Nil,
 			qfield('tags'));
+		var mfield = function (k) {
+			return A2(
+				$author$project$Settings$at,
+				_List_fromArray(
+					[
+						$author$project$Settings$field('metadata'),
+						$author$project$Settings$field(k)
+					]),
+				question.settings);
+		};
+		var mlicence = function (name) {
+			return A2(
+				$elm_community$list_extra$List$Extra$find,
+				A2(
+					$elm$core$Basics$composeR,
+					function ($) {
+						return $.name;
+					},
+					$elm$core$Basics$eq(name)),
+				model.licences);
+		}(
+			$author$project$Settings$getters.string(
+				mfield('licence')));
+		var metadata_field = function (o) {
+			return A2(
+				$author$project$QuestionEditor$labelled_field,
+				ui,
+				{
+					help: o.help,
+					id: o.id,
+					label: o.label,
+					setter: qset,
+					settings: mfield(o.id),
+					settings_prefix: _List_Nil
+				});
+		};
+		var licence_field = A2(
+			metadata_field,
+			{help: $elm$core$Maybe$Nothing, id: 'licence', label: 'Licence'},
+			$author$project$QuestionEditor$select_property(
+				A2(
+					$elm$core$List$cons,
+					_Utils_Tuple2('', 'None specified'),
+					A2(
+						$elm$core$List$map,
+						function (l) {
+							return _Utils_Tuple2(l.name, l.short_name);
+						},
+						model.licences))));
+		var ability_levels = A3(
+			$author$project$Settings$get,
+			$elm$json$Json$Decode$list($author$project$QuestionEditor$decode_saved_ability_level),
+			_List_Nil,
+			qfield('ability_levels'));
+		var ability_level_fields = A2(
+			$elm$core$List$map,
+			function (framework) {
+				var ability_level_options = A2(
+					$elm$core$List$map,
+					function (level) {
+						return {
+							description: level.description,
+							label: level.name,
+							value: _Utils_Tuple2(framework.name, level.name)
+						};
+					},
+					framework.levels);
+				return A3(
+					$author$project$QuestionEditor$labelled_field,
+					ui,
+					{
+						help: $elm$core$Maybe$Nothing,
+						id: 'ability_levels-' + $author$project$Util$fi(framework.pk),
+						label: framework.name,
+						setter: qset,
+						settings: qfield('ability_levels'),
+						settings_prefix: _List_Nil
+					},
+					A4($author$project$QuestionEditor$custom_multi_select_property, $elm$core$Tuple$second, $author$project$QuestionEditor$decode_saved_ability_level, $author$project$QuestionEditor$encode_saved_ability_level, ability_level_options));
+			},
+			model.ability_frameworks);
+		var ability_levels_field = A2(
+			$author$project$QuestionEditor$grouped_fields,
+			{
+				help: $elm$core$Maybe$Nothing,
+				id: 'ability_levels',
+				label: 'Ability levels',
+				setter: qset,
+				settings: qfield('ability_levels'),
+				settings_prefix: _List_Nil
+			},
+			ability_level_fields);
 		return {
 			attributes: _List_Nil,
 			contents: function (_v84) {
-				return _List_fromArray(
-					[
-						A2(
-						$elm$html$Html$fieldset,
-						_List_Nil,
-						$elm$core$List$concat(
+				return $elm$core$List$concat(
+					_List_fromArray(
+						[
 							_List_fromArray(
-								[
-									question_name_field.view,
-									question_parts_mode_field.view,
-									question_description_field.view,
+							[
+								A2(
+								$elm$html$Html$fieldset,
+								_List_Nil,
+								$elm$core$List$concat(
 									_List_fromArray(
-									[
-										ui.help_block(
-										_List_fromArray(
+										[
+											question_name_field.view,
+											question_parts_mode_field.view,
+											question_description_field.view,
+											_List_fromArray(
 											[
-												A2(
-												$elm$html$Html$p,
-												_List_Nil,
-												_List_fromArray(
-													[
-														A2(ui.helplink, 'Description', 'the description field'),
-														$elm$html$Html$text('Try to answer the following questions here:')
-													])),
-												A2(
-												$elm$html$Html$ul,
-												_List_Nil,
+												ui.help_block(
 												_List_fromArray(
 													[
 														A2(
-														$elm$html$Html$li,
+														$elm$html$Html$p,
 														_List_Nil,
 														_List_fromArray(
 															[
-																$elm$html$Html$text('What is this question used for?')
+																A2(ui.helplink, 'Description', 'the description field'),
+																$elm$html$Html$text('Try to answer the following questions here:')
 															])),
 														A2(
-														$elm$html$Html$li,
+														$elm$html$Html$ul,
 														_List_Nil,
 														_List_fromArray(
 															[
-																$elm$html$Html$text('What does this question assess?')
-															])),
-														A2(
-														$elm$html$Html$li,
-														_List_Nil,
-														_List_fromArray(
-															[
-																$elm$html$Html$text('What does the student have to do?')
-															])),
-														A2(
-														$elm$html$Html$li,
-														_List_Nil,
-														_List_fromArray(
-															[
-																$elm$html$Html$text('How is the question randomised?')
-															])),
-														A2(
-														$elm$html$Html$li,
-														_List_Nil,
-														_List_fromArray(
-															[
-																$elm$html$Html$text('Are there any implementation details that editors should be aware of?')
+																A2(
+																$elm$html$Html$li,
+																_List_Nil,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('What is this question used for?')
+																	])),
+																A2(
+																$elm$html$Html$li,
+																_List_Nil,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('What does this question assess?')
+																	])),
+																A2(
+																$elm$html$Html$li,
+																_List_Nil,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('What does the student have to do?')
+																	])),
+																A2(
+																$elm$html$Html$li,
+																_List_Nil,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('How is the question randomised?')
+																	])),
+																A2(
+																$elm$html$Html$li,
+																_List_Nil,
+																_List_fromArray(
+																	[
+																		$elm$html$Html$text('Are there any implementation details that editors should be aware of?')
+																	]))
 															]))
 													]))
-											]))
-									])
-								]))),
-						A2(
-						$elm$html$Html$fieldset,
-						_List_Nil,
-						$elm$core$List$concat(
-							_List_fromArray(
-								[
+											])
+										]))),
+								A2(
+								$elm$html$Html$fieldset,
+								_List_Nil,
+								$elm$core$List$concat(
 									_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$legend,
-										_List_Nil,
-										_List_fromArray(
+										[
+											_List_fromArray(
 											[
-												$elm$html$Html$text('Tags')
-											]))
-									]),
-									A2(
-									$elm$core$List$concatMap,
-									function ($) {
-										return $.view;
-									},
-									tags_fields),
+												A2(
+												$elm$html$Html$legend,
+												_List_Nil,
+												_List_fromArray(
+													[
+														$elm$html$Html$text('Tags')
+													]))
+											]),
+											A2(
+											$elm$core$List$concatMap,
+											function ($) {
+												return $.view;
+											},
+											tags_fields)
+										]))),
+								A2(
+								$elm$html$Html$fieldset,
+								_List_Nil,
+								$elm$core$List$concat(
 									_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$p,
-										_List_Nil,
-										_List_fromArray(
+										[
+											_List_fromArray(
 											[
-												$elm$html$Html$text(
-												$author$project$Util$fi(
-													$elm$core$List$length(tags_fields)))
-											]))
-									]),
-									_List_fromArray(
-									[
-										A2(
-										$elm$html$Html$pre,
-										_List_Nil,
-										_List_fromArray(
-											[
-												$elm$html$Html$text(
-												$elm$core$Debug$toString(tags))
-											]))
-									])
-								])))
-					]);
+												A2(
+												$elm$html$Html$legend,
+												_List_Nil,
+												_List_fromArray(
+													[
+														$elm$html$Html$text('Metadata')
+													])),
+												A2(
+												$elm$html$Html$dl,
+												_List_Nil,
+												_List_fromArray(
+													[
+														A2(
+														$elm$html$Html$dt,
+														_List_Nil,
+														_List_fromArray(
+															[
+																$elm$html$Html$text('Author')
+															])),
+														A2(
+														$elm$html$Html$dd,
+														_List_Nil,
+														$elm$core$List$concat(
+															_List_fromArray(
+																[
+																	_List_fromArray(
+																	[
+																		$author$project$Ui$raw_html_string(model.author.link)
+																	]),
+																	function () {
+																	var _v85 = model.transfer_ownership_url;
+																	if (_v85.$ === 'Just') {
+																		var url = _v85.a;
+																		return _List_fromArray(
+																			[
+																				A2(
+																				$elm$html$Html$a,
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$Attributes$class('btn warning'),
+																						$elm$html$Html$Attributes$href(url)
+																					]),
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$text('Transfer ownership')
+																					]))
+																			]);
+																	} else {
+																		return _List_Nil;
+																	}
+																}()
+																]))),
+														A2(
+														$elm$html$Html$dt,
+														_List_Nil,
+														_List_fromArray(
+															[
+																$elm$html$Html$text('Project')
+															])),
+														A2(
+														$elm$html$Html$dd,
+														_List_Nil,
+														$elm$core$List$concat(
+															_List_fromArray(
+																[
+																	_List_fromArray(
+																	[
+																		A2(
+																		$elm$html$Html$a,
+																		_List_fromArray(
+																			[
+																				$elm$html$Html$Attributes$href(model.project.url),
+																				$elm$html$Html$Attributes$target('_blank')
+																			]),
+																		_List_fromArray(
+																			[
+																				$elm$html$Html$text(model.project.name)
+																			]))
+																	]),
+																	function () {
+																	var _v86 = model.move_project_url;
+																	if (_v86.$ === 'Just') {
+																		var url = _v86.a;
+																		return _List_fromArray(
+																			[
+																				A2(
+																				$elm$html$Html$a,
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$Attributes$class('btn warning'),
+																						$elm$html$Html$Attributes$href(url)
+																					]),
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$text('Move to another project')
+																					]))
+																			]);
+																	} else {
+																		return _List_Nil;
+																	}
+																}()
+																]))),
+														A2(
+														$elm$html$Html$dt,
+														_List_Nil,
+														_List_fromArray(
+															[
+																$elm$html$Html$text('Licence')
+															])),
+														A2(
+														$elm$html$Html$dd,
+														_List_Nil,
+														$elm$core$List$concat(
+															_List_fromArray(
+																[
+																	licence_field.view,
+																	function () {
+																	var _v87 = A2(
+																		$elm$core$Maybe$andThen,
+																		function ($) {
+																			return $.url;
+																		},
+																		mlicence);
+																	if (_v87.$ === 'Nothing') {
+																		return _List_Nil;
+																	} else {
+																		var url = _v87.a;
+																		return _List_fromArray(
+																			[
+																				A2(
+																				$elm$html$Html$a,
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$Attributes$href(url),
+																						$elm$html$Html$Attributes$target('_blank')
+																					]),
+																				_List_fromArray(
+																					[
+																						$elm$html$Html$text('Licence information')
+																					]))
+																			]);
+																	}
+																}()
+																])))
+													]))
+											])
+										])))
+							]),
+							ability_levels_field.view
+						]));
 			},
 			fields: _Utils_ap(
 				_List_fromArray(
-					[question_name_field, question_parts_mode_field]),
+					[question_name_field, question_parts_mode_field, licence_field, ability_levels_field]),
 				tags_fields)
 		};
 	}();
@@ -22100,14 +22624,22 @@ var $author$project$QuestionEditor$update_question = F3(
 						_Utils_Tuple2(
 							$author$project$History$NoChange,
 							$elm$core$Platform$Cmd$batch(
-								A2(
-									$elm$core$List$map,
-									function (_v20) {
-										var name = _v20.a;
-										var tab = _v20.b;
-										return A2($author$project$QuestionEditor$set_tab, name, tab);
-									},
-									tab_changes))));
+								$elm$core$List$concat(
+									_List_fromArray(
+										[
+											A2(
+											$elm$core$List$map,
+											function (_v20) {
+												var name = _v20.a;
+												var tab = _v20.b;
+												return A2($author$project$QuestionEditor$set_tab, name, tab);
+											},
+											tab_changes),
+											_List_fromArray(
+											[
+												$author$project$QuestionEditor$close_modal('field-search')
+											])
+										])))));
 			}
 		}
 	});

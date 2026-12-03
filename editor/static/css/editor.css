@@ -35,6 +35,12 @@ body.editor {
             display: flex;
             flex-wrap: wrap;
             gap: var(--spacing);
+            align-items: center;
+            
+            & button {
+                padding-block: var(--half-space);
+                margin-block: 0;
+            }
         }
     }
 

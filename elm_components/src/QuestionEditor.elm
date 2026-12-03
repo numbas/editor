@@ -44,6 +44,8 @@ import Util exposing
 port ask_numbas : JE.Value -> Cmd msg
 port answer_numbas : (JE.Value -> msg) -> Sub msg
 
+port close_modal : String -> Cmd msg
+
 {- not really a monad, shhh -}
 type alias Monad a b = (a, b)
 
@@ -59,6 +61,55 @@ type alias Project =
     { name : String
     , url : String
     , breadcrumbs : List ProjectFolder
+    }
+
+type alias Licence =
+    { can_modify : Bool
+    , can_reuse : Bool
+    , can_sell : Bool
+    , name : String
+    , pk : Int
+    , short_name : String
+    , url : Maybe String
+    }
+
+type alias AbilityFramework =
+    { pk : Int
+    , name : String
+    , description : String
+    , levels : List AbilityLevel
+    }
+
+type alias AbilityLevel =
+    { pk : Int
+    , name : String
+    , description : String
+    , start : Float
+    , end : Float
+    }
+
+type alias Taxonomy =
+    { pk : Int
+    , name : String
+    , description : String
+    , nodes : List TaxonomyNode
+    }
+
+type TaxonomyNode = TaxonomyNode TaxonomyNodeInfo
+
+type alias TaxonomyNodeInfo =
+    { pk : Int
+    , name : String
+    , code : String
+    , children : List TaxonomyNode
+    }
+
+type alias User =
+    { id : Int
+    , profile_url : String
+    , name : String
+    , link : String
+    , autocomplete_entry : String
     }
 
 type alias ProjectFolder =
@@ -87,6 +138,11 @@ type alias ActiveModelRecord =
     , pk : Int
     , preview : Preview
     , project : Project
+    , author : User
+    , transfer_ownership_url : Maybe String
+    , move_project_url : Maybe String
+    , licences : List Licence
+    , ability_frameworks : List AbilityFramework
     , urls : EditorUrls
     , share : ShareTokens
     , extensions : List Extension
@@ -496,15 +552,32 @@ blank_variable =
 encode_model : ActiveModelRecord -> JE.Value
 encode_model model =
     let
-        eq = encode_question model.history.current
+        question = model.history.current
+
+        eq = encode_question question
+
+        qvalue k = S.atField k question.settings |> S.getters.value
+
+        ability_level_dict =
+            model.ability_frameworks
+            |> List.concatMap (\framework ->
+                framework.levels
+                |> List.map (\level -> ((framework.name, level.name), level.pk))
+               )
+            |> Dict.fromList
+
+        ability_levels : List Int
+        ability_levels = 
+            S.get (JD.list decode_saved_ability_level) [] (S.atField "ability_levels" question.settings)
+            |> List.filterMap (\l -> Dict.get l ability_level_dict)
     in
         JE.object
             [ ("content", JE.string <| "// Numbas version: "++numbas_version++"\n"++(JE.encode 0 eq))
-            , ("ability_levels", JE.list JE.string [])
-            , ("extensions", JE.list JE.string [])
+            , ("ability_levels", JE.list JE.int ability_levels)
+            , ("extensions", JE.list JE.string []) -- TODO
             , ("metadata", JE.object
-                [ ("description", JE.string "")
-                , ("licence", JE.string "None specified")
+                [ ("description", qvalue "description") -- TODO
+                , ("licence", qvalue "licence")
                 ]
               )
             , ("resources", JE.list JE.string [])
@@ -1074,13 +1147,68 @@ decode_project_folder =
     |> andMap (JD.field "name" JD.string)
     |> andMap (JD.field "url" JD.string)
 
-decode_urls: JD.Decoder EditorUrls
-decode_urls =
+decode_licence : JD.Decoder Licence
+decode_licence =
+    JD.succeed Licence
+    |> andMap (JD.field "can_modify" JD.bool)
+    |> andMap (JD.field "can_reuse" JD.bool)
+    |> andMap (JD.field "can_sell" JD.bool)
+    |> andMap (JD.field "name" JD.string)
+    |> andMap (JD.field "pk" JD.int)
+    |> andMap (JD.field "short_name" JD.string)
+    |> andMap (JD.field "url" (JD.string |> JD.andThen (\s -> if s == "" then JD.succeed Nothing else JD.succeed (Just s))))
+
+decode_user : JD.Decoder User
+decode_user =
+    JD.succeed User
+    |> andMap (JD.field "id" JD.int)
+    |> andMap (JD.field "profile" JD.string)
+    |> andMap (JD.field "name" JD.string)
+    |> andMap (JD.field "link" JD.string)
+    |> andMap (JD.field "autocomplete_entry" JD.string)
+
+decode_editor_urls: JD.Decoder EditorUrls
+decode_editor_urls =
     JD.succeed EditorUrls
     |> andMap (JD.field "copy" JD.string)
     |> andMap (JD.field "delete" JD.string)
     |> andMap (JD.field "download" JD.string)
     |> andMap (JD.field "source" JD.string)
+
+decode_ability_framework : JD.Decoder AbilityFramework
+decode_ability_framework =
+    JD.succeed AbilityFramework
+    |> andMap (JD.field "pk" JD.int)
+    |> andMap (JD.field "name" JD.string)
+    |> andMap (JD.field "description" JD.string)
+    |> andMap (JD.field "levels" (JD.list decode_ability_level))
+
+decode_ability_level : JD.Decoder AbilityLevel
+decode_ability_level =
+    JD.succeed AbilityLevel
+    |> andMap (JD.field "pk" JD.int)
+    |> andMap (JD.field "name" JD.string)
+    |> andMap (JD.field "description" JD.string)
+    |> andMap (JD.field "start" JD.float)
+    |> andMap (JD.field "end" JD.float)
+
+decode_taxonomy : JD.Decoder Taxonomy
+decode_taxonomy =
+    JD.succeed Taxonomy
+    |> andMap (JD.field "pk" JD.int)
+    |> andMap (JD.field "name" JD.string)
+    |> andMap (JD.field "description" JD.string)
+    |> andMap (JD.field "nodes" (JD.list decode_taxonomy_node))
+
+decode_taxonomy_node : JD.Decoder TaxonomyNode
+decode_taxonomy_node =
+    JD.succeed TaxonomyNodeInfo
+    |> andMap (JD.field "pk" JD.int)
+    |> andMap (JD.field "name" JD.string)
+    |> andMap (JD.field "code" JD.string)
+    |> andMap (JD.field "children" (JD.list (JD.lazy (\_ -> decode_taxonomy_node))))
+    |> JD.map TaxonomyNode
+
 
 decode_share : JD.Decoder ShareTokens
 decode_share =
@@ -1128,7 +1256,12 @@ decode_flags =
     |> andMap (JD.at ["item_json", "itemJSON", "id"] JD.int)
     |> andMap (JD.at ["item_json", "preview"] decode_preview)
     |> andMap (JD.at ["item_json", "project"] decode_project)
-    |> andMap (JD.at ["item_json", "urls"] decode_urls)
+    |> andMap (JD.at ["item_json", "itemJSON", "author"] decode_user)
+    |> andMap (JD.at ["item_json", "transfer_ownership_url"] (JD.maybe JD.string))
+    |> andMap (JD.at ["item_json", "move_project_url"] (JD.maybe JD.string))
+    |> andMap (JD.at ["item_json", "licences"] (JD.list decode_licence))
+    |> andMap (JD.at ["item_json", "ability_frameworks"] (JD.list decode_ability_framework))
+    |> andMap (JD.at ["item_json", "urls"] decode_editor_urls)
     |> andMap (JD.at ["item_json", "share"] decode_share)
     |> andMap (JD.at ["item_json", "numbasExtensions"] (JD.list decode_extension))
     |> andMap (JD.field "jme_types" (JD.list JD.string))
@@ -1136,8 +1269,28 @@ decode_flags =
     |> JD.andThen (\partial -> 
         andThen2
             (\numbas default_settings ->
-                (JD.at ["item_json", "itemJSON", "JSONContent"] (decode_question default_settings))
-                |> JD.map (\q -> partial numbas default_settings (History.init q))
+                JD.map2
+                    (\q ability_level_pks -> 
+                        let
+                            pk_set = Set.fromList ability_level_pks
+
+                            model qq = partial numbas default_settings (History.init qq)
+
+                            ability_levels : JE.Value
+                            ability_levels =
+                                (model q)
+                                |> (.ability_frameworks)
+                                |> List.concatMap (\f -> List.map (pair f) f.levels)
+                                |> List.filter (second >> .pk >> \pk -> Set.member pk pk_set)
+                                |> List.map (\(f,l) -> (f.name, l.name))
+                                |> (JE.list encode_saved_ability_level)
+
+                            nq = { q | settings = S.setAt [S.field "ability_levels"] ability_levels q.settings }
+                        in
+                            model nq
+                    )
+                    (JD.at ["item_json", "itemJSON", "JSONContent"] (decode_question default_settings))
+                    (JD.at ["item_json", "itemJSON", "ability_levels"] (JD.list JD.int))
             )
             (JD.field "Numbas" JD.value)
             (JD.field "default_settings" JD.value)
@@ -1429,6 +1582,17 @@ decode_variable_references_result =
     JD.succeed VariableReferencesResult
     |> andMap (JD.field "references" (JD.dict (JD.list JD.value)))
     |> andMap (JD.field "undefined_names" (JD.list JD.string))
+
+decode_saved_ability_level =
+    JD.map2 pair
+        (JD.field "framework" JD.string)
+        (JD.field "level" JD.string)
+
+encode_saved_ability_level (framework, level) =
+    JE.object
+        [ ("framework", JE.string framework)
+        , ("level", JE.string level)
+        ]
 
 update_question : ActiveModelRecord -> QuestionMsg -> Question -> ChangeSideEffect Question
 update_question model msg question = case msg of
@@ -1804,7 +1968,14 @@ update_question model msg question = case msg of
         let
             tab_changes = go_to_reference ref
         in
-            (question, (NoChange, Cmd.batch (tab_changes |> List.map (\(name,tab) -> set_tab name tab))))
+            (question
+            , (NoChange
+              , Cmd.batch <| List.concat
+                [ (tab_changes |> List.map (\(name,tab) -> set_tab name tab))
+                , [ close_modal "field-search" ]
+                ]
+              )
+            )
             
 
 question_setting_computed : List (S.Address, () -> Question -> JE.Value -> Maybe (Cmd Msg))
@@ -2067,6 +2238,17 @@ unlabelled_field ui o make_input =
     in
         { field | view = nview }
 
+grouped_fields : PropertyOptions -> List PropertyField -> PropertyField
+grouped_fields options fields =
+    { options = options
+    , view = 
+        [ H.fieldset [ HA.id options.id ] <| List.concat
+            [ [ H.legend [] [H.text options.label] ]
+            , List.concatMap (.view) fields
+            ]
+        ]
+    }
+
 property_field : PropertyOptions -> List (Html Msg) -> PropertyField
 property_field o v =
     { options = o
@@ -2210,16 +2392,18 @@ content_property _ o =
             ]
         ]
 
-multi_select_property : List { value : String, label : String, description : String } -> PropertyWidget
-multi_select_property choices ui o =
+custom_multi_select_property : (comparable -> String) -> JD.Decoder comparable -> (comparable -> JD.Value) -> List { value : comparable, label : String, description : String } -> PropertyWidget
+custom_multi_select_property value_toString decode_value encode_value choices ui o =
     let
-        chosen = S.get (JD.list JD.string |> JD.map Set.fromList) Set.empty o.settings
+        chosen : Set comparable
+        chosen = S.get (JD.list decode_value |> JD.map Set.fromList) Set.empty o.settings
 
+        check : { a | value : comparable } -> Bool -> Msg
         check choice checked = 
             let
                 nchosen = (if checked then Set.insert else Set.remove) choice.value chosen
             in
-                (S.setters o.settings o.setter).value (nchosen |> Set.toList |> JE.list JE.string)
+                (S.setters o.settings o.setter).value (nchosen |> Set.toList |> JE.list encode_value)
 
     in
         property_field o <| 
@@ -2232,7 +2416,7 @@ multi_select_property choices ui o =
                             []
                             [ H.input
                                 [ HA.type_ "checkbox"
-                                , HA.name choice.value
+                                , HA.name <| value_toString choice.value
                                 , HA.checked <| Set.member choice.value chosen
                                 , HE.onCheck (check choice)
                                 , HA.id <| id
@@ -2249,10 +2433,14 @@ multi_select_property choices ui o =
                 ))
             ]
 
+multi_select_property = custom_multi_select_property identity JD.string JE.string
+
 string_list_property : Ui -> PropertyOptions -> List PropertyField
 string_list_property ui options =
     let
-        stored_values = S.get (JD.list JD.string) [] options.settings
+        stored_values = 
+            S.get (JD.list JD.string) [] options.settings
+            |> LE.dropWhileRight ((==) "")
 
         last_thing = stored_values |> List.reverse |> List.head |> Maybe.withDefault ""
 
@@ -3121,10 +3309,82 @@ main_tabber model =
 
                 tags = S.get (JD.list JD.string) [] (qfield "tags")
 
+                metadata_field : { id : String, label : String, help : Maybe String } -> PropertyWidget -> PropertyField
+                metadata_field o = labelled_field
+                    ui
+                    { id = o.id
+                    , label = o.label
+                    , help = o.help
+                    , settings = mfield o.id
+                    , settings_prefix = []
+                    , setter = qset
+                    }
+
+                mfield k = S.at [S.field "metadata", S.field k] question.settings
+
+                licence_field = 
+                    metadata_field
+                        { id = "licence"
+                        , label = "Licence"
+                        , help = Nothing
+                        }
+                        (select_property <|
+                            ("","None specified")::(List.map (\l -> (l.name, l.short_name)) model.licences)
+                        )
+
+                mlicence : Maybe Licence
+                mlicence = 
+                    mfield "licence"
+                    |> S.getters.string
+                    |> (\name -> LE.find (.name >> (==) name) model.licences)
+
+                ability_levels =
+                    S.get (JD.list decode_saved_ability_level) [] (qfield "ability_levels")
+
+                ability_level_fields = 
+                    model.ability_frameworks
+                    |> List.map (\framework ->
+                        let
+                            ability_level_options = 
+                                framework.levels
+                                |> List.map (\level -> 
+                                    { value = (framework.name, level.name)
+                                    , label = level.name
+                                    , description = level.description
+                                    }
+                                   )
+                        in
+                            labelled_field
+                                ui
+                                { id = "ability_levels-" ++ (fi framework.pk)
+                                , label = framework.name
+                                , help = Nothing
+                                , settings = qfield "ability_levels"
+                                , settings_prefix = []
+                                , setter = qset
+                                }
+                                (custom_multi_select_property
+                                    second
+                                    decode_saved_ability_level
+                                    encode_saved_ability_level
+                                    ability_level_options
+                                )
+                        )
+
+                ability_levels_field =
+                    grouped_fields
+                        { help = Nothing
+                        , id = "ability_levels"
+                        , label = "Ability levels"
+                        , settings = qfield "ability_levels"
+                        , settings_prefix = []
+                        , setter = qset
+                        }
+                        ability_level_fields
             in
 
-                { contents = \_ ->
-                    [ H.fieldset [] <| List.concat
+                { contents = \_ -> List.concat
+                    [ [ H.fieldset [] <| List.concat
                         [ question_name_field.view
                         , question_parts_mode_field.view
                         , question_description_field.view
@@ -3146,12 +3406,73 @@ main_tabber model =
                     , H.fieldset [] <| List.concat
                         [ [ H.legend [] [H.text "Tags"] ]
                         , List.concatMap (.view) tags_fields
-                        , [H.p [] [H.text <| fi <| List.length tags_fields]]
-                        , [H.pre [] [H.text <| Debug.toString tags]]
                         ]
+                    , H.fieldset [] <| List.concat
+                        [ [ H.legend [] [ H.text "Metadata" ]
+                          , H.dl
+                            []
+                            [ H.dt [] [H.text "Author"]
+                            , H.dd [] <| List.concat
+                                [ [Ui.raw_html_string model.author.link]
+                                , case model.transfer_ownership_url of
+                                    Just url ->
+                                        [ H.a
+                                            [ HA.class "btn warning"
+                                            , HA.href url
+                                            ]
+                                            [ H.text "Transfer ownership"
+                                            ]
+                                        ]
+                                    Nothing ->
+                                        []
+                                ]
+                            , H.dt [] [H.text "Project"]
+                            , H.dd [] <| List.concat
+                                [ [ H.a
+                                    [ HA.href model.project.url
+                                    , HA.target "_blank"
+                                    ]
+                                    [ H.text model.project.name ]
+                                  ]
+                                , case model.move_project_url of
+                                    Just url ->
+                                        [ H.a
+                                            [ HA.class "btn warning"
+                                            , HA.href url
+                                            ]
+                                            [ H.text "Move to another project"
+                                            ]
+                                        ]
+                                    Nothing ->
+                                        []
+                                ]
+                            , H.dt [] [H.text "Licence"]
+                            , H.dd [] <| List.concat
+                                [ licence_field.view
+                                , case Maybe.andThen .url mlicence of
+                                    Nothing -> []
+                                    Just url -> 
+                                        [ H.a
+                                            [ HA.href url
+                                            , HA.target "_blank"
+                                            ]
+                                            [ H.text "Licence information" ]
+                                        ]
+                                ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    , ability_levels_field.view
                     ]
                 , attributes = []
-                , fields = [question_name_field, question_parts_mode_field] ++ tags_fields
+                , fields = 
+                    [ question_name_field
+                    , question_parts_mode_field
+                    , licence_field
+                    , ability_levels_field
+                    ]
+                    ++ tags_fields
                 }
 
         all_parts : List (PartPath, Part)

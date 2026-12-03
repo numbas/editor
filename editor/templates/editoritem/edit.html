@@ -26,11 +26,7 @@
 
     {% include 'numbas_runtime.html' %}
 
-    <script type="text/javascript">
-        (function() {
-            window.item_json = {{item_json|jsonscript|safe}};
-        })();
-    </script>
+    {{item_json|json_script:"item-json"}}
 {% endblock javascripts %}
 
 {% block content_container %}{% endblock %}

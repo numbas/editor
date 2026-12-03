@@ -14459,6 +14459,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 									$elm$core$Basics$neq($elm$core$Set$empty))))),
 					all_variables));
 			var mvalue = variable.value;
+			var locked = variables.is_locked(variable);
 			var jme_template = function () {
 				var value_field = A2(
 					template_field,
@@ -15029,7 +15030,7 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 														_List_fromArray(
 															[
 																$elm$html$Html$text('Generated value'),
-																$elm$html$Html$text(' '),
+																$elm$html$Html$text(': '),
 																A2(
 																$elm$html$Html$small,
 																_List_fromArray(
@@ -15053,7 +15054,32 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 																}())
 															])),
 														$author$project$Ui$jme_value(
-														{abbreviate: false, value: value})
+														{abbreviate: false, value: value}),
+														A2(
+														$elm$html$Html$p,
+														_List_Nil,
+														_List_fromArray(
+															[
+																A3(
+																ui.button,
+																'info',
+																_List_fromArray(
+																	[
+																		$elm$html$Html$Events$onClick(
+																		$author$project$QuestionEditor$UpdateQuestion(
+																			A2($author$project$QuestionEditor$LockVariable, path, !locked))),
+																		$author$project$Aria$pressed(locked)
+																	]),
+																locked ? _List_fromArray(
+																	[
+																		A2(ui.titled_icon, 'locked', 'Currently locked.'),
+																		$elm$html$Html$text('Unlock this variable\u0027s value. (editor only)')
+																	]) : _List_fromArray(
+																	[
+																		A2(ui.titled_icon, 'unlocked', 'Currently unlocked.'),
+																		$elm$html$Html$text('Lock this variable\u0027s value. (editor only)')
+																	]))
+															]))
 													]))
 											]);
 									} else {
@@ -15370,13 +15396,6 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 																				_List_Nil,
 																				_List_fromArray(
 																					[
-																						$author$project$Ui$sr_only('Locked')
-																					])),
-																				A2(
-																				$elm$html$Html$th,
-																				_List_Nil,
-																				_List_fromArray(
-																					[
 																						$author$project$Ui$sr_only('Properties')
 																					])),
 																				A2(
@@ -15417,7 +15436,6 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 																			var vfield = function (k) {
 																				return A2($author$project$Settings$atField, k, variable.settings);
 																			};
-																			var transitively_locked = variables.transitively_locked(variable);
 																			var path = _Utils_Tuple2(gi, vi);
 																			var vtarget = $author$project$Reorder$DropItem(path);
 																			var mtype = $author$project$QuestionEditor$variable_type(variable);
@@ -15462,37 +15480,20 @@ var $author$project$QuestionEditor$main_tabber = function (model) {
 																							$elm$html$Html$td,
 																							_List_fromArray(
 																								[
-																									$elm$html$Html$Attributes$class('lock')
-																								]),
-																							_List_fromArray(
-																								[
-																									A3(
-																									ui.button,
-																									'unpadded',
-																									_List_fromArray(
-																										[
-																											$elm$html$Html$Events$onClick(
-																											$author$project$QuestionEditor$UpdateQuestion(
-																												A2($author$project$QuestionEditor$LockVariable, path, !locked))),
-																											$author$project$Aria$pressed(locked),
-																											$elm$html$Html$Attributes$tabindex(
-																											is_selected ? 0 : (-1))
-																										]),
-																									_List_fromArray(
-																										[
-																											locked ? A2(ui.titled_icon, 'locked', 'Unlock the value of this variable. Currently unlocked. (editor only)') : A2(ui.titled_icon, 'unlocked', 'Lock the value of this variable. Currently locked. (editor only)')
-																										]))
-																								])),
-																							A2(
-																							$elm$html$Html$td,
-																							_List_fromArray(
-																								[
 																									$elm$html$Html$Attributes$class('properties')
 																								]),
-																							$author$project$QuestionEditor$variable_is_random(variable) ? _List_fromArray(
-																								[
-																									A2(ui.titled_icon, 'random', 'This variable is a source of randomisation')
-																								]) : _List_Nil),
+																							$elm$core$List$concat(
+																								_List_fromArray(
+																									[
+																										$author$project$QuestionEditor$variable_is_random(variable) ? _List_fromArray(
+																										[
+																											A2(ui.titled_icon, 'random', 'This variable is a source of randomisation')
+																										]) : _List_Nil,
+																										locked ? _List_fromArray(
+																										[
+																											A2(ui.titled_icon, 'locked', 'This variable\u0027s value is locked. (editor only)')
+																										]) : _List_Nil
+																									]))),
 																							A2(
 																							$elm$html$Html$td,
 																							_List_fromArray(

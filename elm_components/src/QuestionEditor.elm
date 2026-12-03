@@ -2816,6 +2816,8 @@ main_tabber model =
                     }
                     boolean_property
 
+                locked = variables.is_locked variable
+
                 vview =
                     { contents = \_ -> List.concat
                         [ [H.fieldset [ HA.class "vertical" ] <| List.concat
@@ -2846,12 +2848,27 @@ main_tabber model =
                                         [ HA.class "generated-value well" ]
                                         [ H.h3 [] 
                                             [ H.text "Generated value"
-                                            , H.text " "
+                                            , H.text ": "
                                             , H.small [ HA.class "datatype" ] <| case variable_type variable of
                                                 Just type_ -> [H.text <| type_]
                                                 Nothing -> [H.text "Unknown type"]
                                             ]
                                         , Ui.jme_value { value = value, abbreviate = False }
+                                        , H.p []
+                                            [ ui.button "info" 
+                                                [ HE.onClick <| UpdateQuestion <| LockVariable path (not locked)
+                                                , Aria.pressed locked
+                                                ] 
+                                                ( if locked then
+                                                    [ ui.titled_icon "locked" "Currently locked."
+                                                    , H.text "Unlock this variable's value. (editor only)"
+                                                    ]
+                                                  else
+                                                    [ ui.titled_icon "unlocked" "Currently unlocked."
+                                                    , H.text "Lock this variable's value. (editor only)"
+                                                    ]
+                                                )
+                                            ]
                                         ]
                                     ]
 
@@ -2979,8 +2996,7 @@ main_tabber model =
                                 , H.table 
                                     [ HA.id <| variable_group_id gi ]
                                     [ H.thead [] [H.tr []
-                                        [ H.th [] [Ui.sr_only "Locked"]
-                                        , H.th [] [Ui.sr_only "Properties"]
+                                        [ H.th [] [Ui.sr_only "Properties"]
                                         , H.th [] [H.text "Name"]
                                         , H.th [] [H.text "Type"]
                                         , H.th [] [H.text "Generated Value"]
@@ -2995,7 +3011,6 @@ main_tabber model =
 
                                             mtype = variable_type variable
 
-                                            transitively_locked = variables.transitively_locked variable
                                             locked = variables.is_locked variable
 
                                             is_selected = Tabber.tab_is_selected vtab variables_tabber model.tab_state
@@ -3013,24 +3028,16 @@ main_tabber model =
                                                     , (List.map (HA.map DragVariable) <| drop_attributes vtarget)
                                                     ]
                                                 )
-                                                [ H.td [ HA.class "lock" ]
-                                                    [ ui.button "unpadded" 
-                                                            [ HE.onClick <| UpdateQuestion <| LockVariable path (not locked)
-                                                            , Aria.pressed locked
-                                                            , HA.tabindex <| if is_selected then 0 else -1
-                                                            ] 
-                                                            [ if locked then
-                                                                ui.titled_icon "locked" "Unlock the value of this variable. Currently unlocked. (editor only)"
-                                                              else
-                                                                ui.titled_icon "unlocked" "Lock the value of this variable. Currently locked. (editor only)"
-                                                            ]
-                                                    ]
-                                                , H.td [ HA.class "properties"] <|
-                                                    (if variable_is_random variable then 
+                                                [ H.td [ HA.class "properties"] <| List.concat
+                                                    [ if variable_is_random variable then 
                                                         [ ui.titled_icon "random" "This variable is a source of randomisation" ]
-                                                     else
+                                                      else
                                                         []
-                                                    )
+                                                    , if locked then
+                                                        [ ui.titled_icon "locked" "This variable's value is locked. (editor only)" ]
+                                                      else
+                                                        []
+                                                    ]
                                                 , H.td [ HA.class "name" ] 
                                                     [ tab_button ui UpdateTab model.tab_state variables_tabber vtab tab_index
                                                     ]

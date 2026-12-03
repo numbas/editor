@@ -7,12 +7,32 @@
     <h1>Delete theme <em>"{{object.name}}"</em></h1>
 </div>
 
-<form action="" method="post">{% csrf_token %}
+<form action="" method="post" class="form-horizontal">{% csrf_token %}
     <p>Are you sure you want to delete this theme?</p>
+
     {% with object.used_in_newexams.all as used_in_exams %}
-    <p>It's used in {{used_in_exams|length}} exam{{used_in_exams|pluralize}}.</p>
+    <div class="alert alert-warning">
+        <p>This theme is currently used by {{used_in_exams|length}} exam{{used_in_exams|pluralize}}.</p>
+        <p>Choose whether those exams should keep a custom theme or return to the default theme.</p>
+    </div>
     {% endwith %}
 
-    <p><button type="submit" class="btn btn-danger" title="Delete this theme">Yes</button> <a class="btn btn-default" title="Don't delete this theme" href="{% url 'theme_list_profile' request.user.pk %}">No</a></p>
+    <div class="form-group {% if form.replacement_theme.errors %}has-error{% endif %}">
+        <label class="col-sm-3 control-label" for="{{form.replacement_theme.id_for_label}}">{{form.replacement_theme.label}}</label>
+        <div class="col-sm-9">
+            {{form.replacement_theme}}
+            {% if form.replacement_theme.help_text %}
+            <p class="help-block">{{form.replacement_theme.help_text}}</p>
+            {% endif %}
+            {% for error in form.replacement_theme.errors %}
+            <p class="help-block">{{error}}</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <p class="text-right">
+        <button type="submit" class="btn btn-danger" title="Delete this theme">Delete theme</button>
+        <a class="btn btn-default" title="Don't delete this theme" href="{% url 'theme_list_profile' request.user.pk %}">Cancel</a>
+    </p>
 </form>
 {% endblock content %}

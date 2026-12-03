@@ -5,6 +5,7 @@ from pathlib import Path
 from django import http
 from django.conf import settings
 from django.views import generic
+from django.db import transaction
 from django.urls import reverse
 from django.shortcuts import redirect
 
@@ -160,7 +161,35 @@ class DownloadView(CanViewMixin, generic.DetailView):
 
 class DeleteView(AuthorRequiredMixin, generic.DeleteView):
     model = Theme
+    form_class = forms.DeleteThemeForm
     template_name = 'theme/delete.html'
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs.update({
+            'user': self.request.user,
+            'theme': self.object,
+        })
+        return kwargs
+
+    def form_valid(self, form):
+        replacement_theme = form.cleaned_data.get('replacement_theme')
+
+        # Lock the theme and its current references so a concurrent exam update
+        # cannot attach itself to a theme while its deletion is being processed.
+        with transaction.atomic():
+            self.object = Theme.objects.select_for_update().get(pk=self.object.pk)
+
+            if replacement_theme:
+                exams = self.object.used_in_newexams.select_for_update()
+                for exam in exams:
+                    exam.custom_theme = replacement_theme
+                    exam.theme = ''
+                    exam.save()
+
+            # With no replacement selected, the existing pre_delete signal
+            # continues to reset affected exams to the default theme.
+            return super().form_valid(form)
 
     def get_success_url(self):
         return reverse('theme_list_profile', args=(self.request.user.pk,))

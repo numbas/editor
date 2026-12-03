@@ -539,7 +539,32 @@ class UpdateThemeForm(forms.ModelForm, ValidateZipField):
             'name': forms.TextInput(attrs={'class':'form-control'}),
             'zipfile': forms.FileInput()
         }
- 
+
+
+class DeleteThemeForm(forms.Form):
+    """Choose what should happen to exams using a theme before it is deleted."""
+
+    replacement_theme = forms.ModelChoiceField(
+        queryset=Theme.objects.none(),
+        required=False,
+        label='Replacement theme',
+        empty_label='Use the default theme',
+        help_text='Choose a theme to apply to every exam currently using this theme. Leave this blank to reset those exams to the default theme.',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+    )
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user')
+        theme = kwargs.pop('theme')
+        super().__init__(*args, **kwargs)
+
+        self.fields['replacement_theme'].queryset = (
+            Theme.objects
+            .filter(Theme.filter_can_be_viewed_by(user))
+            .exclude(pk=theme.pk)
+            .order_by('name')
+        )
+
 THEME_INIT_FILES = {
     'README.md': 'README.md',
     'files/resources/styles.css': 'style.css',

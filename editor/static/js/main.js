@@ -87,6 +87,29 @@ $(document).ready(function() {
         }
     };
 
+    // Render HTML feedback in the editor, as in the default theme.
+    ko.bindingHandlers.dom = {
+        update: function(element, valueAccessor) {
+            let nodes = ko.unwrap(valueAccessor());
+            element.innerHTML = '';
+            if(!Array.isArray(nodes)) {
+                nodes = nodes == null ? [] : [nodes];
+            }
+            for(const node of nodes) {
+                if(typeof node == 'string') {
+                    const span = document.createElement('span');
+                    span.innerHTML = node;
+                    for(const subnode of [...span.childNodes]) {
+                        element.appendChild(subnode);
+                    }
+                } else if(node != null) {
+                    element.appendChild(node);
+                }
+            }
+            mathjax_typeset_element(element);
+        }
+    };
+
     ko.bindingHandlers.addClass = {
         update: function(element,valueAccessor) {
             var value = ko.unwrap(valueAccessor());

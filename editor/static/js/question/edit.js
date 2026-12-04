@@ -3795,20 +3795,42 @@ $(document).ready(function() {
         }
         this.availabilityExpression = ko.observable('');
         this.availability_conditions = ko.pureComputed(function() {
+            // Information-only parts don't have an answer or marking result.
+            // Keep unconditional and custom-expression choices, but hide conditions
+            // which depend on an answer, credit, or used alternative.
+            var hasMarks = np.part.type().has_marks;
             var conditions = [
-                {name: 'Always', id: 'always', value: ''},
-                {name: 'When answer submitted', id: 'when-submitted', value: 'answered'},
-                {name: 'When unanswered or incorrect', id: 'when-unanswered-or-incorrect', value: 'not (answered and credit=1)'},
-                {name: 'When incorrect', id: 'when-incorrect', value: 'answered and credit<1'},
-                {name: 'When correct', id: 'when-correct', value: 'answered and credit=1'},
-                {name: 'Depending on expression', id: 'expression', value: np.availabilityExpression}
+                {name: 'Always', id: 'always', value: ''}
             ];
-            conditions = conditions.concat(np.part.alternatives().map(function(a,i) {
-                return {name: "When alternative \""+a.name()+"\" used", id: 'used-alternative-'+i, value: 'answered and used_alternative='+i};
-            }));
+            if(hasMarks) {
+                conditions = conditions.concat([
+                    {name: 'When answer submitted', id: 'when-submitted', value: 'answered'},
+                    {name: 'When unanswered or incorrect', id: 'when-unanswered-or-incorrect', value: 'not (answered and credit=1)'},
+                    {name: 'When incorrect', id: 'when-incorrect', value: 'answered and credit<1'},
+                    {name: 'When correct', id: 'when-correct', value: 'answered and credit=1'}
+                ]);
+            }
+            conditions.push({name: 'Depending on expression', id: 'expression', value: np.availabilityExpression});
+            if(hasMarks) {
+                conditions = conditions.concat(np.part.alternatives().map(function(a,i) {
+                    return {name: "When alternative \""+a.name()+"\" used", id: 'used-alternative-'+i, value: 'answered and used_alternative='+i};
+                }));
+            }
             return conditions;
         });
-        this.availabilityCondition = ko.observable(this.availability_conditions()[0]);
+        var selectedAvailabilityCondition = ko.observable();
+        this.availabilityCondition = ko.pureComputed({
+            read: function() {
+                var selected = selectedAvailabilityCondition();
+                var conditions = np.availability_conditions();
+                return conditions.find(function(condition) {
+                    return selected && condition.id == selected.id;
+                }) || conditions[0];
+            },
+            write: function(condition) {
+                selectedAvailabilityCondition(condition);
+            }
+        });
         this.penalty = ko.observable(null);
         this.penaltyAmount = ko.observable(0);
         this.showPenaltyHint = ko.observable(true);

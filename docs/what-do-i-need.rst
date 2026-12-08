@@ -27,11 +27,11 @@ We aim for Numbas to be compatible with all popular browsers.
 We have tested Numbas on the following browsers.
 Any more recent versions should be assumed to work.
 
-* **Chrome** version 112 (released 2023-04-04).
+* **Chrome** version 120 (released 2023-12-05).
 * **Firefox** version 117 (released 2023-08-29).
-* **Edge** version 112 (released 2023-04-06).
-* **macOS Safari** version 16.5 (released 2023-09-18, with MacOS Sonoma).
-* **iOS Safari (iPhone/iPad)** version 16.5 (released 2023-09-18).
+* **Edge** version 120 (released 2023-12-07).
+* **macOS Safari** version 17.2 (released 2024-09-16).
+* **iOS Safari (iPhone/iPad)** version 17.2 (released 2024-09-16).
 * **Safe Exam Browser for Windows** version 3.6 (released 2023-12-06).
 
 .. _recording-scores:

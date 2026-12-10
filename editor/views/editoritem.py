@@ -515,14 +515,6 @@ class CompileObject(MustHaveAccessMixin):
         if theme_query == '':
             theme_query = None
 
-        if theme_query is not None:
-            try:
-                theme = Theme.objects.get(slug=theme_query)
-                theme_path = Path(theme.extracted_path)
-            except Theme.DoesNotExist:
-                theme = Theme(slug=theme_query, compiler=None)
-                theme_path = Path(NUMBAS_PATH / 'themes' / theme_query)
-
         if hasattr(self.editoritem, 'exam'):
             exam = self.editoritem.exam
             if exam.custom_theme:
@@ -534,6 +526,14 @@ class CompileObject(MustHaveAccessMixin):
         else:
             theme = Theme(slug='question', compiler=None)
             theme_path = Path(NUMBAS_PATH / 'themes' / 'question')
+
+        if theme_query is not None:
+            try:
+                theme = Theme.objects.get(slug=theme_query)
+                theme_path = Path(theme.extracted_path)
+            except Theme.DoesNotExist:
+                theme = Theme(slug=theme_query, compiler=None)
+                theme_path = Path(NUMBAS_PATH / 'themes' / theme_query)
 
         compiler = 'default' if theme.compiler is None else theme.compiler.pk
         return (f'{compiler}-{theme.pk}-{theme.slug[:20]}', theme_path, theme.compiler_path())
